@@ -1,0 +1,99 @@
+[
+  {
+    "name": "envelope_1_attack",
+    "index": 48,
+    "min": 0.10,
+    "max": 0.20,
+    "unit": "secs"
+  },
+  {
+    "name": "envelope_1_decay",
+    "index": 50,
+    "min": 0.50,
+    "max": 8.00,
+    "unit": "secs"
+  },
+  {
+    "name": "filter_1_cutoff",
+    "index": 104,
+    "min": 20.0,
+    "max": 40.0,
+    "unit": "semitones"
+  },
+  {
+    "name": "filter_1_resonance",
+    "index": 115,
+    "min": 25.0,
+    "max": 50.0
+  },
+  {
+    "name": "filter_2_cutoff",
+    "index": 119,
+    "min": -10.0,
+    "max": 10.0,
+    "unit": "semitones"
+  },
+  {
+    "name": "filter_2_resonance",
+    "index": 130,
+    "min": 0.0,
+    "max": 50.0
+  },
+  {
+    "name": "lfo_1_frequency",
+    "index": 157,
+    "min": 0.05,
+    "max": 2.00,
+    "unit": "secs"
+  },
+  {
+    "name": "oscillator_1_level",
+    "index": 382,
+    "min": 0.70,
+    "max": 0.90
+  },
+  {
+    "name": "oscillator_1_unison_detune",
+    "index": 395,
+    "min": 0.0,
+    "max": 8.0,
+    "unit": "semitones"
+  },
+  {
+    "name": "oscillator_1_unison_voices",
+    "index": 396,
+    "min": 2.0,
+    "max": 4.0
+  },
+  {
+    "name": "oscillator_1_wave_frame",
+    "index": 397,
+    "min": 64.0,
+    "max": 192.0
+  },
+  {
+    "name": "oscillator_2_level",
+    "index": 405,
+    "min": 0.20,
+    "max": 0.60
+  },
+  {
+    "name": "oscillator_2_wave_frame",
+    "index": 420,
+    "min": 64.0,
+    "max": 192.0
+  },
+  {
+    "name": "reverb_mix",
+    "index": 440,
+    "min": 20.0,
+    "max": 40.0,
+    "unit": "percent"
+  },
+  {
+    "name": "sample_level",
+    "index": 449,
+    "min": 0.20,
+    "max": 0.40
+  }
+]
