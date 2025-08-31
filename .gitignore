@@ -1,2 +1,6 @@
-data/
-specdata/
+draft/
+synth-param-inference/data/parameters/discrete_values/*
+synth-param-inference/data/parameters/study_parameters.json
+synth-param-inference/data/parameters/vital_all_parameters.json
+synth-param-inference/logs
+synth-param-inference/data/presets/*
