@@ -1,6 +1,8 @@
+
+
 draft/
-synth-param-inference/data/parameters/discrete_values/*
-synth-param-inference/data/parameters/study_parameters.json
-synth-param-inference/data/parameters/vital_all_parameters.json
-synth-param-inference/logs
-synth-param-inference/data/presets/*
+data_pipeline/data/parameters/discrete_values/*
+data_pipeline/data/parameters/study_parameters.json
+data_pipeline/data/parameters/vital_all_parameters.json
+data_pipeline/logs
+data_pipeline/data/presets/*
