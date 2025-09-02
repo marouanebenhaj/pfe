@@ -9,7 +9,9 @@ DISCRETE_VALUES_DIR = PARAMETERS_DIR / "discrete_values"
 TIMBRE_RANGES_DIR = PARAMETERS_DIR / "timbre_ranges"
 PRESETS_DIR = DATA_DIR / "presets"
 AUDIO_DIR = DATA_DIR / "audio"
-
+SPECTROGRAMS_DIR = DATA_DIR / "spectrograms"
+NORM_SPECTROGRAMS_DIR = DATA_DIR / "norm_spectrograms"
+DATASET_DIR = DATA_DIR / "dataset"
 # Parameter JSON files
 VITAL_ALL_PARAMETERS = PARAMETERS_DIR / "vital_all_parameters.json"
 STUDY_PARAMETERS = PARAMETERS_DIR / "study_parameters.json"
