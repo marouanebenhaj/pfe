@@ -5,4 +5,6 @@ data_pipeline/data/parameters/discrete_values/*
 data_pipeline/data/parameters/study_parameters.json
 data_pipeline/data/parameters/vital_all_parameters.json
 data_pipeline/logs
+data_pipeline/data/audio/*
+data_pipeline/data/dataset/*
 data_pipeline/data/presets/*
