@@ -1,4 +1,3 @@
-# src/train.py
 from __future__ import annotations
 import argparse
 import json
@@ -12,7 +11,7 @@ import torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader
 
 # --- Your modules ---
-from models.models import build_model, get_param_order
+from models.models import build_model, get_param_order, count_parameters
 from data_pipeline.config.file_paths import TRAIN_DIR, TEST_EVAL_DIR, BASE_DIR
 
 # These files are produced by your step10 normalization
@@ -36,7 +35,7 @@ class MelPitchParamDataset(Dataset):
     Expects rows like:
       {
         "spectrogram_norm_path": "..._norm.npy",  # [128, T] float32
-        "pitch_norm": 0.xx,                       # scalar in [0,1]
+        "pitch_norm": 0.xx,                     # scalar in [0,1]
         "normalized_params": {<param_name>: v}    # each in [0,1]
       }
     """
@@ -91,9 +90,9 @@ def collate_pad_time(batch: List[Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
             m = F.pad(m, pad)
         padded.append(m)
 
-    mel = torch.stack(padded, dim=0)     # [B, 1, 128, max_T]
+    mel = torch.stack(padded, dim=0)    # [B, 1, 128, max_T]
     pitch = torch.stack(pitches, dim=0)  # [B, 1]
-    y = torch.stack(ys, dim=0)           # [B, 15]
+    y = torch.stack(ys, dim=0)          # [B, 15]
     return mel, pitch, y, lengths
 
 # ------------- Metrics -------------
@@ -144,9 +143,21 @@ def train(args):
 
     # Model
     # Use a tiny preset for ~50 samples to overfit quickly and validate pipeline
-    model = build_model("baseline-tiny")
+    model = build_model("baseline-small")
     model = model.to(device)
 
+    # Count and save parameters
+    total_params, trainable_params = count_parameters(model)
+    print(f"Total Parameters: {total_params:,}")
+    print(f"Trainable Parameters: {trainable_params:,}")
+
+    # Save to a text file
+    param_file_path = CHECKPOINTS_DIR / "model_parameters.txt"
+    with open(param_file_path, "w") as f:
+        f.write(f"Total Parameters: {total_params}\n")
+        f.write(f"Trainable Parameters: {trainable_params}\n")
+    print(f"Saved parameter count to {param_file_path}")
+    
     # Optimizer / loss / (optional) scheduler
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     # SmoothL1 (Huber) works well for bounded [0,1] regression
@@ -155,7 +166,7 @@ def train(args):
     scaler = torch.cuda.amp.GradScaler(enabled=(device.type == "cuda"))
     best_mae = float("inf")
     CHECKPOINTS_DIR.mkdir(parents=True, exist_ok=True)
-    ckpt_path = CHECKPOINTS_DIR / "best_baseline_tiny.pt"
+    ckpt_path = CHECKPOINTS_DIR / "best_baseline-small.pt"
 
     for epoch in range(1, args.epochs + 1):
         model.train()
@@ -205,7 +216,7 @@ def train(args):
 
 def parse_args():
     p = argparse.ArgumentParser()
-    p.add_argument("--epochs", type=int, default=25)         # short run for 50 samples
+    p.add_argument("--epochs", type=int, default=25)      # short run for 50 samples
     p.add_argument("--batch_size", type=int, default=4)
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--weight_decay", type=float, default=1e-4)
