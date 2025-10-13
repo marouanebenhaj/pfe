@@ -1,6 +1,6 @@
 VITAL_VST3_PLUGIN_PATH = r"C:\Program Files\Common Files\VST3\Vital.vst3"
 
-VITAL_PRESET_FILE_PATH = r"C:\Users\Splinter\Documents\Ableton\User library\User Library\Presets\Instruments\vital\newTempateData2.vstpreset" # <--- YOU MUST SET THIS!
+VITAL_PRESET_FILE_PATH = r"C:\Users\Khalil\Desktop\PFEMARWEN\vital_moog_style.vstpreset" # <--- YOU MUST SET THIS!
 
 MIDI_INFO={
 "SAMPLE_RATE" : 44100,  

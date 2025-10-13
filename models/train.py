@@ -67,16 +67,18 @@ class MelPitchParamDataset(Dataset):
 
         return mel, pitch, y
 
-# ------------- Collate: pad variable T -------------
-def collate_pad_time(batch: List[Tuple[torch.Tensor, torch.Tensor, torch.Tensor]]):
+# The collate functions
+# --------------------
+
+def collate_pad_time_cnn(batch: List[Tuple[torch.Tensor, torch.Tensor, torch.Tensor]]):
     """
-    Pads mel tensors on the time dimension (last dim) to max_T in the batch with zeros.
+    Pads mel tensors on the time dimension (last dim) for CNN.
     Input mel shape: [1, 128, T]
     Returns:
       mel:   [B, 1, 128, max_T]
       pitch: [B, 1]
       y:     [B, 15]
-      lengths: [B] original T (optional, not used here)
+      lengths: [B]
     """
     mels, pitches, ys = zip(*batch)
     lengths = torch.tensor([m.shape[-1] for m in mels], dtype=torch.long)
@@ -86,15 +88,58 @@ def collate_pad_time(batch: List[Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
     for m in mels:
         T = m.shape[-1]
         if T < max_T:
-            pad = (0, max_T - T)  # (pad_left, pad_right) for last dim
+            pad = (0, max_T - T)
             m = F.pad(m, pad)
         padded.append(m)
 
-    mel = torch.stack(padded, dim=0)    # [B, 1, 128, max_T]
-    pitch = torch.stack(pitches, dim=0)  # [B, 1]
-    y = torch.stack(ys, dim=0)          # [B, 15]
+    mel = torch.stack(padded, dim=0)
+    pitch = torch.stack(pitches, dim=0)
+    y = torch.stack(ys, dim=0)
     return mel, pitch, y, lengths
 
+# The collate functions
+# --------------------
+
+def collate_pad_time_ast(batch: List[Tuple[torch.Tensor, torch.Tensor, torch.Tensor]]):
+    """
+    Pads mel tensors to a consistent shape (224x224) for the AST model.
+    Input mel shape: [1, 128, T]
+    Returns:
+      mel:   [B, 1, 224, 224]
+      pitch: [B, 1]
+      y:     [B, 15]
+      lengths: [B]
+    """
+    mels, pitches, ys = zip(*batch)
+    
+    # We will pad both height and width to 224, a common ViT input size.
+    vit_height = 224
+    vit_width = 224
+
+    padded = []
+    for m in mels:
+        T = m.shape[-1]
+        
+        # Pad the time dimension (width) to vit_width (224)
+        if T < vit_width:
+            pad_time = (0, vit_width - T)
+            m = F.pad(m, pad_time)
+        elif T > vit_width:
+            # If the sample is too long, crop it
+            m = m[..., :vit_width]
+        
+        # Pad the frequency dimension (height) to vit_height (224)
+        mel_height = m.shape[-2]
+        if mel_height < vit_height:
+            pad_height = (0, 0, 0, vit_height - mel_height)
+            m = F.pad(m, pad_height)
+        
+        padded.append(m)
+
+    mel = torch.stack(padded, dim=0)
+    pitch = torch.stack(pitches, dim=0)
+    y = torch.stack(ys, dim=0)
+    return mel, pitch, y, None # Returning None for lengths as they are no longer needed
 # ------------- Metrics -------------
 @torch.no_grad()
 def evaluate(model: nn.Module, loader: DataLoader, device: torch.device, param_order: List[str]) -> Dict[str, float]:
@@ -127,23 +172,27 @@ def train(args):
 
     param_order = get_param_order()
 
+    # Select the correct collate function based on the model name
+    if "ast" in args.model_name.lower() or "convnext" in args.model_name.lower():
+        collate_fn = collate_pad_time_ast
+    else:
+        collate_fn = collate_pad_time_cnn
+    
     # Datasets / loaders
     train_ds = MelPitchParamDataset(TRAIN_NORM_JSONL, param_order)
-    # If eval set is tiny (e.g., 2 samples), that's fine — it's just for sanity checks
-    eval_ds  = MelPitchParamDataset(EVAL_NORM_JSONL, param_order)
+    eval_ds = MelPitchParamDataset(EVAL_NORM_JSONL, param_order)
 
     train_loader = DataLoader(
         train_ds, batch_size=args.batch_size, shuffle=True,
-        num_workers=args.num_workers, pin_memory=True, collate_fn=collate_pad_time
+        num_workers=args.num_workers, pin_memory=True, collate_fn=collate_fn
     )
     eval_loader = DataLoader(
         eval_ds, batch_size=args.batch_size, shuffle=False,
-        num_workers=args.num_workers, pin_memory=True, collate_fn=collate_pad_time
+        num_workers=args.num_workers, pin_memory=True, collate_fn=collate_fn
     )
 
     # Model
-    # Use a tiny preset for ~50 samples to overfit quickly and validate pipeline
-    model = build_model("baseline-small")
+    model = build_model(args.model_name)
     model = model.to(device)
 
     # Count and save parameters
@@ -159,14 +208,50 @@ def train(args):
     print(f"Saved parameter count to {param_file_path}")
     
     # Optimizer / loss / (optional) scheduler
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    # -------------------------------------------------------------------
+    # NEW: Implement Differential Learning Rates for Fine-Tuning
+    # -------------------------------------------------------------------
+    if "convnext" in args.model_name.lower() or "ast" in args.model_name.lower():
+        # Group 1: New layers (Pitch MLP and Fusion Head) - Use the base LR (args.lr)
+        # Assumes the model structure has 'head' and 'pitch' attributes.
+        head_params = list(model.head.parameters()) + list(model.pitch.parameters())
+
+        # Group 2: Pre-trained Backbone (ConvNeXt/ViT Encoder) - Use a much lower LR
+        # Assumes the ConvNeXt/AST model is exposed as 'model.mel.convnext' or 'model.mel.vit'
+        if hasattr(model.mel, 'convnext'):
+            backbone_params = list(model.mel.convnext.parameters())
+        elif hasattr(model.mel, 'vit'):
+            backbone_params = list(model.mel.vit.parameters())
+        else:
+            # Fallback if the model structure is unexpected
+            print("WARNING: Could not identify pre-trained backbone. Using default optimizer.")
+            backbone_params = []
+        
+        optimizer_parameters = [
+            # Group A: Pre-trained Backbone (e.g., 1/10th of args.lr)
+            # If args.lr=1e-4, this group gets 1e-5
+            {'params': backbone_params, 'lr': args.lr * 0.1}, 
+            
+            # Group B: Newly Added Head/MLP (Gets the command-line LR, e.g., 1e-4)
+            {'params': head_params, 'lr': args.lr}
+        ]
+        
+        # Only pass the groups with parameters to the optimizer
+        opt = torch.optim.AdamW([p for p in optimizer_parameters if p['params']], 
+                                weight_decay=args.weight_decay)
+        print(f"Using Differential LR: Backbone={args.lr*0.1:.1e}, Head={args.lr:.1e}")
+    else:
+        # Default optimizer for baseline models
+        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    # -------------------------------------------------------------------
+    
     # SmoothL1 (Huber) works well for bounded [0,1] regression
-    loss_fn = nn.SmoothL1Loss(beta=0.02)  # slightly sensitive around 0
+    loss_fn = nn.SmoothL1Loss(beta=0.02) # slightly sensitive around 0
 
     scaler = torch.cuda.amp.GradScaler(enabled=(device.type == "cuda"))
     best_mae = float("inf")
     CHECKPOINTS_DIR.mkdir(parents=True, exist_ok=True)
-    ckpt_path = CHECKPOINTS_DIR / "best_baseline-small.pt"
+    ckpt_path = CHECKPOINTS_DIR / f"best_{args.model_name}.pt"
 
     for epoch in range(1, args.epochs + 1):
         model.train()
@@ -194,7 +279,7 @@ def train(args):
         eval_metrics = evaluate(model, eval_loader, device, param_order)
         eval_mae = eval_metrics["mae"]
 
-        print(f"[Epoch {epoch:02d}] train_loss={train_loss:.4f}  eval_mae={eval_mae:.4f}")
+        print(f"[Epoch {epoch:02d}] train_loss={train_loss:.4f}  eval_mae={eval_mae:.4f}")
 
         # Save best
         if eval_mae < best_mae:
@@ -209,18 +294,19 @@ def train(args):
                 },
                 ckpt_path,
             )
-            print(f"  ✓ Saved new best to {ckpt_path.name} (mae={eval_mae:.4f})")
+            print(f"  ✓ Saved new best to {ckpt_path.name} (mae={eval_mae:.4f})")
 
     print("Training done.")
     print(f"Best eval MAE: {best_mae:.4f} | checkpoint: {ckpt_path}")
-
 def parse_args():
     p = argparse.ArgumentParser()
-    p.add_argument("--epochs", type=int, default=25)      # short run for 50 samples
-    p.add_argument("--batch_size", type=int, default=4)
+    p.add_argument("--epochs", type=int, default=25)
+    p.add_argument("--batch_size", type=int, default=32)
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--weight_decay", type=float, default=1e-4)
     p.add_argument("--num_workers", type=int, default=2)
+    # New argument for selecting the model
+    p.add_argument("--model_name", type=str, default="baseline_small") 
     return p.parse_args()
 
 if __name__ == "__main__":

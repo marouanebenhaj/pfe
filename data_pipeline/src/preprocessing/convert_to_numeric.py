@@ -9,7 +9,7 @@ logger = get_logger(__name__)
 
 
 # Parsers for Vital-style strings
-_RE_SECS = re.compile(r"^\s*([+-]?\d+(?:\.\d+)?)\s*(?:sec|secs)\s*$", re.IGNORECASE)
+_RE_SECS = re.compile(r"^\s*([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*(?:sec|secs)\s*$", re.IGNORECASE)
 _RE_SEMITONES = re.compile(r"^\s*([+-]?\d+(?:\.\d+)?)\s*(?:semitone|semitones)\s*$", re.IGNORECASE)
 _RE_VOICES = re.compile(r"^\s*(\d+)\s*v\s*$", re.IGNORECASE)
 

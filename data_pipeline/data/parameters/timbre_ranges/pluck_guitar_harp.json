@@ -1,0 +1,18 @@
+[
+  { "name": "oscillator_1_wave_frame", "min": 0.0, "max": 128.0, "discrete": false },
+  { "name": "oscillator_1_level", "min": 0.8, "max": 1.0, "discrete": false },
+  { "name": "oscillator_1_unison_voices", "min": 1, "max": 2, "discrete": true },
+  { "name": "oscillator_1_unison_detune", "min": 0.0, "max": 0.1, "unit": "semitones", "discrete": false },
+  { "name": "oscillator_2_wave_frame", "min": 0.0, "max": 128.0, "discrete": false },
+  { "name": "oscillator_2_level", "min": 0.0, "max": 0.5, "discrete": false },
+  { "name": "oscillator_2_transpose", "min": 0, "max": 12, "discrete": true },
+  { "name": "sample_level", "min": 0.0, "max": 1.0, "discrete": false },
+  { "name": "envelope_1_attack", "min": 0.0, "max": 0.01, "unit": "secs", "discrete": true },
+  { "name": "envelope_1_decay", "min": 0.5, "max": 4.0, "unit": "secs", "discrete": true },
+  { "name": "filter_1_cutoff", "min": 65.0, "max": 76.0, "unit": "semitones", "discrete": true },
+  { "name": "filter_1_resonance", "min": 5.0, "max": 30.0, "discrete": false },
+  { "name": "modulation_1_amount", "min": 0.2, "max": 0.8, "discrete": false },
+  { "name": "envelope_2_attack", "min": 0.0, "max": 0.05, "discrete": true },
+  { "name": "envelope_2_decay", "min": 0.5, "max": 2.0, "discrete": true },
+  { "name": "reverb_mix", "min": 10.0, "max": 40.0, "unit": "percent", "discrete": false }
+]

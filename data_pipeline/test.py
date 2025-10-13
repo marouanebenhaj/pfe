@@ -1,14 +1,21 @@
+import librosa
 import numpy as np
 
-# Path to your normalized spectrogram
-path = r"C:/Users/Splinter/Documents/marwenPFE/dataset/data_pipeline/data/spectrograms/norm_spectrograms/lead_00008_note65_norm.npy"
+# 1. Load the audio file
+# Replace 'your_audio_file.wav' with the path to your clip
+y, sr = librosa.load('C:\Users\Khalil\Downloads\organ-bass_C.wav', sr=None) 
 
-# Load the spectrogram
-spec = np.load(path)
+# 2. Estimate the pitch (F0) using the pYIN algorithm (robust for singing/speech)
+# This will return a time series of frequencies in Hertz
+f0, voiced_flag, voiced_probs = librosa.pyin(y, fmin=librosa.note_to_hz('C2'), fmax=librosa.note_to_hz('C7'), sr=sr)
 
-# Print shape and dtype
-print(f"Spectrogram shape: {spec.shape}")
-print(f"Spectrogram dtype: {spec.dtype}")
-
-# (Optional) inspect min/max values to confirm normalization
-print(f"Min: {spec.min():.4f}, Max: {spec.max():.4f}")
+# 3. Find the dominant pitch (e.g., the median of all voiced pitches)
+# Filtering out unvoiced segments (where f0 is NaN)
+voiced_f0 = f0[~np.isnan(f0)] 
+if len(voiced_f0) > 0:
+    # The estimated average pitch in Hertz
+    median_pitch_hz = np.median(voiced_f0) 
+    print(f"Estimated Pitch (Hz): {median_pitch_hz:.2f} Hz")
+else:
+    median_pitch_hz = None
+    print("No clear pitch detected.")
