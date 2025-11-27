@@ -300,13 +300,13 @@ def train(args):
     print(f"Best eval MAE: {best_mae:.4f} | checkpoint: {ckpt_path}")
 def parse_args():
     p = argparse.ArgumentParser()
-    p.add_argument("--epochs", type=int, default=25)
-    p.add_argument("--batch_size", type=int, default=32)
-    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--epochs", type=int, default=30)
+    p.add_argument("--batch_size", type=int, default=64)
+    p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--weight_decay", type=float, default=1e-4)
     p.add_argument("--num_workers", type=int, default=2)
     # New argument for selecting the model
-    p.add_argument("--model_name", type=str, default="baseline_small") 
+    p.add_argument("--model_name", type=str, default="baseline-small") 
     return p.parse_args()
 
 if __name__ == "__main__":

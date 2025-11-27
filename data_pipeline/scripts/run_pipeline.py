@@ -15,13 +15,13 @@ logger = get_logger(__name__)
 
 def main():
     steps = [
-        ("Step 1: Extract all parameters", run_step1),
-        ("Step 2: Filter study parameters", run_step2),
-        ("Step 3: Extract discrete values", run_step3),
-        ("Step 4: Generate presets", run_step4),
-        ("Step 5: Generate audio dataset", run_step5),
-        ("Step 6: Remove silent clips", run_step6_filter_silence),
-        ("Step 7: Convert audio to mel spectrograms", run_step7_audio_to_mels),
+        #("Step 1: Extract all parameters", run_step1),
+        #("Step 2: Filter study parameters", run_step2),
+        #("Step 3: Extract discrete values", run_step3),
+        #("Step 4: Generate presets", run_step4),
+        #("Step 5: Generate audio dataset", run_step5),
+        #("Step 6: Remove silent clips", run_step6_filter_silence),
+        #("Step 7: Convert audio to mel spectrograms", run_step7_audio_to_mels),
         ("Step 8: Convert strings to numbers", run_step8_convert_to_numbers),
         ("Step 9: splitting the dataset", run_step9_split_data),
         ("Step 10: Normalize spectrograms", run_step10_normalize),

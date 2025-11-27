@@ -1,10 +1,8 @@
-# src/preprocessing/normalize.py
-
 from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Dict, Any, Iterable, List, Tuple
+from typing import Dict, Any, Iterable, List, Tuple, Set # Added Set
 
 import numpy as np
 
@@ -26,7 +24,7 @@ TRAIN_NORM_JSONL=Path(TRAIN_DIR)/ "train_norm.jsonl"
 EVAL_NORM_JSONL=Path(TEST_EVAL_DIR)/ "eval_norm.jsonl"
 TEST_NORM_JSONL=Path(TEST_EVAL_DIR)/ "test_norm.jsonl"
 
-NORMALIZATION_DIR.mkdir(parents=True, exist_ok=True)    
+NORMALIZATION_DIR.mkdir(parents=True, exist_ok=True) 
 logger = get_logger(__name__)
 
 # --------------------------- constants ---------------------------
@@ -48,13 +46,17 @@ def read_jsonl(path: Path) -> List[Dict[str, Any]]:
                 logger.warning(f"[normalize] Skipping malformed JSON line in {path.name}")
     return rows
 
-def write_jsonl_atomic(rows: Iterable[Dict[str, Any]], out_path: Path) -> None:
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out_path.with_suffix(".tmp")
-    with tmp.open("w", encoding="utf-8") as f:
-        for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    tmp.replace(out_path)
+def get_processed_norm_paths(norm_jsonl_path: Path) -> Set[str]:
+    """Reads an existing *_norm.jsonl and returns a set of input spectrogram_path keys (for checkpointing)."""
+    processed_paths = set()
+    if norm_jsonl_path.exists():
+        logger.info(f"[normalize] Resuming from existing normalized file: {norm_jsonl_path}")
+        rows = read_jsonl(norm_jsonl_path)
+        # Checkpoint is based on the original spectrogram path
+        for row in rows:
+            if 'spectrogram_path' in row:
+                processed_paths.add(row['spectrogram_path'])
+    return processed_paths
 
 # --------------------------- Spectrogram stats ---------------------------
 
@@ -102,7 +104,7 @@ def compute_mel_stats_from_paths(spectrogram_paths: Iterable[str], eps: float = 
 def save_spectrogram_stats(out_npz: Path, mel_mean: np.ndarray, mel_std: np.ndarray, eps: float = EPS, used_paths: List[str] | None = None) -> None:
     out_npz.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out_npz, mel_mean=mel_mean, mel_std=mel_std, eps=np.array([eps], dtype=np.float32),
-                        computed_on=np.array(used_paths or [], dtype=object))
+                             computed_on=np.array(used_paths or [], dtype=object))
 
 def load_spectrogram_stats(npz_path: Path) -> Dict[str, Any]:
     data = np.load(npz_path, allow_pickle=True)
@@ -118,10 +120,27 @@ def zscore_normalize_spectrogram(spec: np.ndarray, mel_mean: np.ndarray, mel_std
 
 def normalize_and_save_spectrogram(spectrogram_path: Path, out_dir: Path, mel_mean: np.ndarray, mel_std: np.ndarray, eps: float = EPS) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
-    spec = np.load(spectrogram_path)
+    
+    try:
+        spec = np.load(spectrogram_path)
+    except Exception as e:
+        # If loading fails, log and raise
+        raise RuntimeError(f"Failed to load spectrogram for normalization: {spectrogram_path} - {e}")
+
+    if spec.ndim != 2:
+        raise ValueError(f"Spectrogram shape mismatch: Expected 2D, got {spec.ndim}D for {spectrogram_path}")
+
     spec_n = zscore_normalize_spectrogram(spec, mel_mean, mel_std, eps)
     out_path = out_dir / (Path(spectrogram_path).stem + "_norm.npy")
-    np.save(out_path, spec_n.astype(np.float32))
+    
+    try:
+        np.save(out_path, spec_n.astype(np.float32))
+    except Exception as e:
+        # CRITICAL: Catch the I/O error and log the exact file that failed
+        logger.error(f"[normalize] CRITICAL I/O ERROR saving normalized spec to {out_path}: {e}")
+        # Re-raise to stop the entire step gracefully after logging
+        raise
+        
     return out_path
 
 # --------------------------- Pitch scaling ---------------------------
@@ -242,6 +261,7 @@ def normalize_row(row: Dict[str, Any], mel_mean: np.ndarray, mel_std: np.ndarray
     # 1) Spectrogram
     spath = row.get("spectrogram_path")
     if spath:
+        # Calls the function with robust I/O error handling
         norm_path = normalize_and_save_spectrogram(Path(spath), out_spec_dir, mel_mean, mel_std, eps)
         new_row["spectrogram_norm_path"] = str(norm_path.as_posix())
 
@@ -279,7 +299,46 @@ def copy_param_config_to_disk(out_json: Path = PARAM_SCALERS_PATH) -> None:
     logger.info(f"[normalize] Wrote param scalers config to {out_json}")
 
 def apply_normalization_to_split(split_jsonl: Path, out_jsonl: Path, mel_mean: np.ndarray, mel_std: np.ndarray, out_spec_dir: Path = NORM_SPECTROGRAMS_DIR) -> None:
-    rows = read_jsonl(split_jsonl)
-    norm_rows = [normalize_row(r, mel_mean, mel_std, out_spec_dir) for r in rows]
-    write_jsonl_atomic(norm_rows, out_jsonl)
-    logger.info(f"[normalize] Wrote normalized JSONL: {out_jsonl}")
+    input_rows = read_jsonl(split_jsonl)
+    
+    # --- Checkpointing / Resuming ---
+    processed_paths = get_processed_norm_paths(out_jsonl)
+    
+    total_rows = len(input_rows)
+    skipped_count = len(processed_paths)
+    
+    # If the output file already exists and has content, open it in append mode. Otherwise, open in write mode.
+    mode = "a" if skipped_count > 0 else "w"
+
+    logger.info(f"[normalize] Starting {split_jsonl.name}: {total_rows} total rows. {skipped_count} already normalized (skipping).")
+    
+    rows_written = 0
+
+    # Write line-by-line (loses atomicity of the JSONL, but allows resuming after crash)
+    out_jsonl.parent.mkdir(parents=True, exist_ok=True)
+    with out_jsonl.open(mode, encoding="utf-8") as f:
+        for i, row in enumerate(input_rows):
+            input_path = row.get("spectrogram_path")
+            
+            if input_path and input_path in processed_paths:
+                # This row was already processed in a previous run, skip it.
+                continue 
+
+            try:
+                # Process the row (saves the normalized spectrogram and returns the new row dict)
+                norm_row = normalize_row(row, mel_mean, mel_std, out_spec_dir)
+            except Exception as e:
+                # If an error occurs during processing (e.g., failed I/O in normalize_and_save_spectrogram),
+                # log the failure and stop gracefully.
+                logger.error(f"[normalize] Failed to process row {i} from {split_jsonl.name}. Error: {e}")
+                raise
+
+            # Write the result to the output JSONL immediately
+            f.write(json.dumps(norm_row, ensure_ascii=False) + "\n")
+            f.flush() # CRUCIAL: Write to disk immediately
+            
+            rows_written += 1
+            if (rows_written % 10000 == 0) and (rows_written + skipped_count < total_rows):
+                 logger.info(f"[normalize] {split_jsonl.name} progress: {rows_written + skipped_count} / {total_rows} total rows processed (Skipped: {skipped_count}, Written: {rows_written}).")
+
+    logger.info(f"[normalize] Wrote normalized JSONL: {out_jsonl}. Total processed: {total_rows}. Skipped: {skipped_count}. Newly written: {rows_written}.")

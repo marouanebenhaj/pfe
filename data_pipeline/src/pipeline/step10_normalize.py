@@ -22,7 +22,7 @@ from src.preprocessing.normalize import (
 
 logger = get_logger(__name__)
 
-def step10_normalize(recompute_stats: bool = True) -> bool:
+def step10_normalize(recompute_stats: bool = False) -> bool:
     """
     - If recompute_stats=True: compute Mel mean/std on TRAIN_JSONL and save to NORM_STATS_PATH.
       Else: load existing stats from NORM_STATS_PATH.

@@ -315,7 +315,7 @@ def infer_and_denormalize(model_name: str):
     print(f"Device: {device}")
 
     # Create the new inferred audio directory based on the model name
-    inferred_audio_dir = OUTPUT_BASE_DIR / f"NEW_{model_name}_inferred_audio"
+    inferred_audio_dir = OUTPUT_BASE_DIR / f"BEST_{model_name}_inferred_audio"
     inferred_audio_dir.mkdir(parents=True, exist_ok=True)
     print(f"✅ Created output directory: {inferred_audio_dir}")
     
