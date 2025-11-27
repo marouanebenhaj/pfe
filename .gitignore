@@ -9,5 +9,6 @@ data_pipeline/data/audio/*
 data_pipeline/data/dataset/*
 data_pipeline/data/presets/*
 data_pipeline/data/normalization/*
+data_pipeline/checkpoints/*
 .venv/
 models/TEST_WAV/
