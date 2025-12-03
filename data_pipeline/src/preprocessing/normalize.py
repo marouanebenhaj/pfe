@@ -9,22 +9,6 @@ import numpy as np
 from src.utils.logger import get_logger
 from config.parameters_config import NORMALIZATION_CONFIG
 
-from config.file_paths import (
-    TRAIN_DIR,
-    TEST_EVAL_DIR,
-    NORM_SPECTROGRAMS_DIR,
-    NORMALIZATION_DIR,
-    NORM_STATS_PATH,
-    PARAM_SCALERS_PATH,
-)
-TRAIN_JSONL=Path(TRAIN_DIR) / "train.jsonl"
-EVAL_JSONL=Path(TEST_EVAL_DIR) / "eval.jsonl"
-TEST_JSONL=Path(TEST_EVAL_DIR) / "test.jsonl"
-TRAIN_NORM_JSONL=Path(TRAIN_DIR)/ "train_norm.jsonl"
-EVAL_NORM_JSONL=Path(TEST_EVAL_DIR)/ "eval_norm.jsonl"
-TEST_NORM_JSONL=Path(TEST_EVAL_DIR)/ "test_norm.jsonl"
-
-NORMALIZATION_DIR.mkdir(parents=True, exist_ok=True) 
 logger = get_logger(__name__)
 
 # --------------------------- constants ---------------------------
@@ -281,7 +265,7 @@ def normalize_row(row: Dict[str, Any], mel_mean: np.ndarray, mel_std: np.ndarray
 def _iter_spec_paths_from_rows(rows: List[Dict[str, Any]]) -> List[str]:
     return [r["spectrogram_path"] for r in rows if "spectrogram_path" in r]
 
-def compute_and_save_train_mel_stats(train_jsonl: Path, out_npz: Path = NORM_STATS_PATH) -> Tuple[np.ndarray, np.ndarray]:
+def compute_and_save_train_mel_stats(train_jsonl: Path, out_npz: Path) -> Tuple[np.ndarray, np.ndarray]:
     rows = read_jsonl(train_jsonl)
     spec_paths = _iter_spec_paths_from_rows(rows)
     mel_mean, mel_std = compute_mel_stats_from_paths(spec_paths)
@@ -289,7 +273,7 @@ def compute_and_save_train_mel_stats(train_jsonl: Path, out_npz: Path = NORM_STA
     logger.info(f"[normalize] Saved spectrogram stats to {out_npz}")
     return mel_mean, mel_std
 
-def copy_param_config_to_disk(out_json: Path = PARAM_SCALERS_PATH) -> None:
+def copy_param_config_to_disk(out_json: Path) -> None:
     """
     Optional convenience: persist your NORMALIZATION_CONFIG to JSON for auditing/inference.
     """
@@ -298,7 +282,7 @@ def copy_param_config_to_disk(out_json: Path = PARAM_SCALERS_PATH) -> None:
         json.dump(NORMALIZATION_CONFIG, f, ensure_ascii=False, indent=2)
     logger.info(f"[normalize] Wrote param scalers config to {out_json}")
 
-def apply_normalization_to_split(split_jsonl: Path, out_jsonl: Path, mel_mean: np.ndarray, mel_std: np.ndarray, out_spec_dir: Path = NORM_SPECTROGRAMS_DIR) -> None:
+def apply_normalization_to_split(split_jsonl: Path, out_jsonl: Path, mel_mean: np.ndarray, mel_std: np.ndarray, out_spec_dir: Path) -> None:
     input_rows = read_jsonl(split_jsonl)
     
     # --- Checkpointing / Resuming ---

@@ -54,7 +54,7 @@ def find_closest_discrete_value(target_value, discrete_values):
         return target_value
 
 
-def generate_presets_from_timbre_ranges(num_presets_per_timbre=7000):
+def generate_presets_from_timbre_ranges(num_presets_per_timbre=10):
     """
     Generate presets by sampling random values from timbre ranges.
     Each timbre gets its own JSONL file under PRESETS_DIR.
@@ -75,7 +75,7 @@ def generate_presets_from_timbre_ranges(num_presets_per_timbre=7000):
             
             # Decide number of presets
             if "random" in timbre_name.lower():
-                presets_to_generate = 20000
+                presets_to_generate = 50
                 logger.info(f"Processing random timbre: {timbre_name} - generating {presets_to_generate} presets")
             else:
                 presets_to_generate = num_presets_per_timbre

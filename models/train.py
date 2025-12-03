@@ -1,6 +1,8 @@
 from __future__ import annotations
 import argparse
 import json
+import os
+import random
 from pathlib import Path
 from typing import Dict, Any, List, Tuple
 
@@ -12,13 +14,25 @@ from torch.utils.data import Dataset, DataLoader
 
 # --- Your modules ---
 from models.models import build_model, get_param_order, count_parameters
-from data_pipeline.config.file_paths import TRAIN_DIR, TEST_EVAL_DIR, BASE_DIR
+from data_pipeline.config.file_paths import SPLITS_DIR
 
 # These files are produced by your step10 normalization
-TRAIN_NORM_JSONL = Path(TRAIN_DIR) / "train_norm.jsonl"
-EVAL_NORM_JSONL  = Path(TEST_EVAL_DIR) / "eval_norm.jsonl"
-CHECKPOINTS_DIR = BASE_DIR / "checkpoints"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+CHECKPOINTS_DIR = PROJECT_ROOT / "checkpoints"
 CHECKPOINTS_DIR.mkdir(parents=True, exist_ok=True)
+
+# ------------- Seeding for Reproducibility -------------
+def seed_everything(seed: int):
+    """Set seed for all random number generators to ensure reproducibility."""
+    random.seed(seed)
+    os.environ['PYTHONHASHSEED'] = str(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed(seed)
+    # These are needed for full reproducibility on GPUs
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
 # ------------- Dataset -------------
 def _read_jsonl(path: Path) -> List[Dict[str, Any]]:
     rows = []
@@ -165,8 +179,6 @@ def evaluate(model: nn.Module, loader: DataLoader, device: torch.device, param_o
 
 # ------------- Training -------------
 def train(args):
-    torch.backends.cudnn.benchmark = True
-
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Device: {device}")
 
@@ -177,127 +189,132 @@ def train(args):
         collate_fn = collate_pad_time_ast
     else:
         collate_fn = collate_pad_time_cnn
-    
-    # Datasets / loaders
-    train_ds = MelPitchParamDataset(TRAIN_NORM_JSONL, param_order)
-    eval_ds = MelPitchParamDataset(EVAL_NORM_JSONL, param_order)
 
-    train_loader = DataLoader(
-        train_ds, batch_size=args.batch_size, shuffle=True,
-        num_workers=args.num_workers, pin_memory=True, collate_fn=collate_fn
-    )
-    eval_loader = DataLoader(
-        eval_ds, batch_size=args.batch_size, shuffle=False,
-        num_workers=args.num_workers, pin_memory=True, collate_fn=collate_fn
-    )
-
-    # Model
-    model = build_model(args.model_name)
-    model = model.to(device)
-
-    # Count and save parameters
-    total_params, trainable_params = count_parameters(model)
-    print(f"Total Parameters: {total_params:,}")
-    print(f"Trainable Parameters: {trainable_params:,}")
-
-    # Save to a text file
-    param_file_path = CHECKPOINTS_DIR / "model_parameters.txt"
-    with open(param_file_path, "w") as f:
-        f.write(f"Total Parameters: {total_params}\n")
-        f.write(f"Trainable Parameters: {trainable_params}\n")
-    print(f"Saved parameter count to {param_file_path}")
-    
-    # Optimizer / loss / (optional) scheduler
-    # -------------------------------------------------------------------
-    # NEW: Implement Differential Learning Rates for Fine-Tuning
-    # -------------------------------------------------------------------
-    if "convnext" in args.model_name.lower() or "ast" in args.model_name.lower():
-        # Group 1: New layers (Pitch MLP and Fusion Head) - Use the base LR (args.lr)
-        # Assumes the model structure has 'head' and 'pitch' attributes.
-        head_params = list(model.head.parameters()) + list(model.pitch.parameters())
-
-        # Group 2: Pre-trained Backbone (ConvNeXt/ViT Encoder) - Use a much lower LR
-        # Assumes the ConvNeXt/AST model is exposed as 'model.mel.convnext' or 'model.mel.vit'
-        if hasattr(model.mel, 'convnext'):
-            backbone_params = list(model.mel.convnext.parameters())
-        elif hasattr(model.mel, 'vit'):
-            backbone_params = list(model.mel.vit.parameters())
-        else:
-            # Fallback if the model structure is unexpected
-            print("WARNING: Could not identify pre-trained backbone. Using default optimizer.")
-            backbone_params = []
+    # Loop over all splits
+    for split_idx in range(10):  # Assuming 10 splits from 0-9
+        # Set seed for this split's training run for reproducibility
+        seed = args.seed + split_idx
+        seed_everything(seed)
+        print(f"\n--- Training on Split {split_idx} with Seed {seed} ---")
         
-        optimizer_parameters = [
-            # Group A: Pre-trained Backbone (e.g., 1/10th of args.lr)
-            # If args.lr=1e-4, this group gets 1e-5
-            {'params': backbone_params, 'lr': args.lr * 0.1}, 
+        split_dir = SPLITS_DIR / f"split_{split_idx}"
+
+        TRAIN_NORM_JSONL = split_dir / "train_norm.jsonl"
+        EVAL_NORM_JSONL = split_dir / "eval_norm.jsonl"
+        
+        if not TRAIN_NORM_JSONL.exists() or not EVAL_NORM_JSONL.exists():
+            print(f"Skipping split {split_idx} because train/eval jsonl files were not found.")
+            continue
+
+        # Datasets / loaders
+        try:
+            train_ds = MelPitchParamDataset(TRAIN_NORM_JSONL, param_order)
+            eval_ds = MelPitchParamDataset(EVAL_NORM_JSONL, param_order)
+        except RuntimeError as e:
+            print(f"Error loading dataset for split {split_idx}: {e}")
+            continue
+
+        train_loader = DataLoader(
+            train_ds, batch_size=args.batch_size, shuffle=True,
+            num_workers=args.num_workers, pin_memory=True, collate_fn=collate_fn
+        )
+        eval_loader = DataLoader(
+            eval_ds, batch_size=args.batch_size, shuffle=False,
+            num_workers=args.num_workers, pin_memory=True, collate_fn=collate_fn
+        )
+
+        # Model - re-initialize for each split (now seeded)
+        model = build_model(args.model_name)
+        model = model.to(device)
+
+        # Count and save parameters only for the first split
+        if split_idx == 0:
+            total_params, trainable_params = count_parameters(model)
+            print(f"Total Parameters: {total_params:,}")
+            print(f"Trainable Parameters: {trainable_params:,}")
+
+            # Save to a text file
+            param_file_path = CHECKPOINTS_DIR / f"{args.model_name}_parameters.txt"
+            with open(param_file_path, "w") as f:
+                f.write(f"Total Parameters: {total_params}\n")
+                f.write(f"Trainable Parameters: {trainable_params}\n")
+            print(f"Saved parameter count to {param_file_path}")
+
+        # Optimizer, loss, and scheduler are re-initialized for each split
+        if "convnext" in args.model_name.lower() or "ast" in args.model_name.lower():
+            head_params = list(model.head.parameters()) + list(model.pitch.parameters())
+            if hasattr(model.mel, 'convnext'):
+                backbone_params = list(model.mel.convnext.parameters())
+            elif hasattr(model.mel, 'vit'):
+                backbone_params = list(model.mel.vit.parameters())
+            else:
+                print("WARNING: Could not identify pre-trained backbone. Using default optimizer.")
+                backbone_params = []
             
-            # Group B: Newly Added Head/MLP (Gets the command-line LR, e.g., 1e-4)
-            {'params': head_params, 'lr': args.lr}
-        ]
-        
-        # Only pass the groups with parameters to the optimizer
-        opt = torch.optim.AdamW([p for p in optimizer_parameters if p['params']], 
-                                weight_decay=args.weight_decay)
-        print(f"Using Differential LR: Backbone={args.lr*0.1:.1e}, Head={args.lr:.1e}")
-    else:
-        # Default optimizer for baseline models
-        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
-    # -------------------------------------------------------------------
-    
-    # SmoothL1 (Huber) works well for bounded [0,1] regression
-    loss_fn = nn.SmoothL1Loss(beta=0.02) # slightly sensitive around 0
+            optimizer_parameters = [
+                {'params': backbone_params, 'lr': args.lr * 0.1},
+                {'params': head_params, 'lr': args.lr}
+            ]
+            
+            opt = torch.optim.AdamW([p for p in optimizer_parameters if p['params']], 
+                                    weight_decay=args.weight_decay)
+            print(f"Using Differential LR: Backbone={args.lr*0.1:.1e}, Head={args.lr:.1e}")
+        else:
+            opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
 
-    scaler = torch.cuda.amp.GradScaler(enabled=(device.type == "cuda"))
-    best_mae = float("inf")
-    CHECKPOINTS_DIR.mkdir(parents=True, exist_ok=True)
-    ckpt_path = CHECKPOINTS_DIR / f"best_{args.model_name}.pt"
+        loss_fn = nn.SmoothL1Loss(beta=0.02)
+        scaler = torch.cuda.amp.GradScaler(enabled=(device.type == "cuda"))
+        best_mae = float("inf")
+        # Checkpoint path is now per-split
+        ckpt_path = CHECKPOINTS_DIR / f"best_{args.model_name}_split_{split_idx}.pt"
 
-    for epoch in range(1, args.epochs + 1):
-        model.train()
-        running = 0.0
-        seen = 0
-        for mel, pitch, y, _ in train_loader:
-            mel, pitch, y = mel.to(device), pitch.to(device), y.to(device)
+        for epoch in range(1, args.epochs + 1):
+            model.train()
+            running_loss = 0.0
+            seen_items = 0
+            for mel, pitch, y, _ in train_loader:
+                mel, pitch, y = mel.to(device), pitch.to(device), y.to(device)
 
-            opt.zero_grad(set_to_none=True)
-            with torch.cuda.amp.autocast(enabled=(device.type == "cuda")):
-                y_hat = model(mel, pitch)
-                loss = loss_fn(y_hat, y)
+                opt.zero_grad(set_to_none=True)
+                with torch.cuda.amp.autocast(enabled=(device.type == "cuda")):
+                    y_hat = model(mel, pitch)
+                    loss = loss_fn(y_hat, y)
 
-            scaler.scale(loss).backward()
-            # Gradient clipping helps with tiny batches / variable lengths
-            scaler.unscale_(opt)
-            nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
-            scaler.step(opt)
-            scaler.update()
+                scaler.scale(loss).backward()
+                scaler.unscale_(opt)
+                nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+                scaler.step(opt)
+                scaler.update()
 
-            running += loss.item() * mel.size(0)
-            seen += mel.size(0)
+                running_loss += loss.item() * mel.size(0)
+                seen_items += mel.size(0)
 
-        train_loss = running / max(1, seen)
-        eval_metrics = evaluate(model, eval_loader, device, param_order)
-        eval_mae = eval_metrics["mae"]
+            train_loss = running_loss / max(1, seen_items)
+            eval_metrics = evaluate(model, eval_loader, device, param_order)
+            eval_mae = eval_metrics["mae"]
 
-        print(f"[Epoch {epoch:02d}] train_loss={train_loss:.4f}  eval_mae={eval_mae:.4f}")
+            print(f"[Split {split_idx} | Epoch {epoch:02d}] train_loss={train_loss:.4f}  eval_mae={eval_mae:.4f}")
 
-        # Save best
-        if eval_mae < best_mae:
-            best_mae = eval_mae
-            torch.save(
-                {
-                    "model_state": model.state_dict(),
-                    "epoch": epoch,
-                    "eval_mae": eval_mae,
-                    "param_order": param_order,
-                    "args": vars(args),
-                },
-                ckpt_path,
-            )
-            print(f"  ✓ Saved new best to {ckpt_path.name} (mae={eval_mae:.4f})")
+            # Save best model for this split
+            if eval_mae < best_mae:
+                best_mae = eval_mae
+                torch.save(
+                    {
+                        "model_state": model.state_dict(),
+                        "epoch": epoch,
+                        "eval_mae": eval_mae,
+                        "param_order": param_order,
+                        "args": vars(args),
+                        "split_idx": split_idx
+                    },
+                    ckpt_path,
+                )
+                print(f"  ✓ Saved new best for split {split_idx} to {ckpt_path.name} (mae={eval_mae:.4f})")
 
-    print("Training done.")
-    print(f"Best eval MAE: {best_mae:.4f} | checkpoint: {ckpt_path}")
+        print(f"--- Finished Split {split_idx} ---")
+        print(f"Best eval MAE for split {split_idx}: {best_mae:.4f} | Checkpoint: {ckpt_path.name}")
+
+    print("\nTraining done for all splits.")
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--epochs", type=int, default=30)
@@ -305,6 +322,7 @@ def parse_args():
     p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--weight_decay", type=float, default=1e-4)
     p.add_argument("--num_workers", type=int, default=2)
+    p.add_argument("--seed", type=int, default=42, help="Base random seed for reproducibility.")
     # New argument for selecting the model
     p.add_argument("--model_name", type=str, default="baseline-small") 
     return p.parse_args()

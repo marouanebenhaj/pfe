@@ -1,6 +1,7 @@
 
 
 draft/
+checkpoints/*
 data_pipeline/data/parameters/discrete_values/*
 data_pipeline/data/parameters/study_parameters.json
 data_pipeline/data/parameters/vital_all_parameters.json
@@ -9,6 +10,8 @@ data_pipeline/data/audio/*
 data_pipeline/data/dataset/*
 data_pipeline/data/presets/*
 data_pipeline/data/normalization/*
+data_pipeline/data/splits/*
 data_pipeline/checkpoints/*
-.venv/
+venv311/
+__pycache__/
 models/TEST_WAV/*
