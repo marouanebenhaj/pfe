@@ -1,0 +1,11 @@
+Training baseline-small_sin_embed_44k
+=================
+Pitch MLP Active: True
+Experiment Tag: sin_embed_44k
+Device: cuda | Checkpoints: C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\pfe\checkpoints\baseline-small_sin_embed_44k
+ℹ️ Using CNN Collate
+
+--- Split 0 ---
+Total Parameters: 1,396,336
+Trainable Parameters: 1,396,336
+Pitch MLP: True

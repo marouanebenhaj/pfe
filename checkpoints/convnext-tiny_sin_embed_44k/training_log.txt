@@ -724,3 +724,29 @@ Split 4 Ep 75: Train=0.0142 Eval=0.0760
 Split 4 Ep 76: Train=0.0139 Eval=0.0762
 Split 4 Ep 77: Train=0.0136 Eval=0.0760
 Split 4 Ep 78: Train=0.0133 Eval=0.0762
+Split 4 Ep 79: Train=0.0131 Eval=0.0760
+Split 4 Ep 80: Train=0.0129 Eval=0.0761
+Split 4 Ep 81: Train=0.0126 Eval=0.0759
+  Saved Best: 0.0759
+Split 4 Ep 82: Train=0.0124 Eval=0.0760
+Split 4 Ep 83: Train=0.0121 Eval=0.0759
+Split 4 Ep 84: Train=0.0119 Eval=0.0759
+  Saved Best: 0.0759
+Split 4 Ep 85: Train=0.0117 Eval=0.0759
+Split 4 Ep 86: Train=0.0115 Eval=0.0759
+  Saved Best: 0.0759
+Split 4 Ep 87: Train=0.0113 Eval=0.0759
+Split 4 Ep 88: Train=0.0112 Eval=0.0758
+  Saved Best: 0.0758
+Split 4 Ep 89: Train=0.0111 Eval=0.0759
+Split 4 Ep 90: Train=0.0109 Eval=0.0760
+Split 4 Ep 91: Train=0.0108 Eval=0.0760
+Split 4 Ep 92: Train=0.0107 Eval=0.0759
+Split 4 Ep 93: Train=0.0106 Eval=0.0759
+Split 4 Ep 94: Train=0.0105 Eval=0.0760
+Split 4 Ep 95: Train=0.0105 Eval=0.0759
+Split 4 Ep 96: Train=0.0105 Eval=0.0759
+Split 4 Ep 97: Train=0.0104 Eval=0.0759
+Split 4 Ep 98: Train=0.0104 Eval=0.0759
+Split 4 Ep 99: Train=0.0104 Eval=0.0759
+Split 4 Ep 100: Train=0.0104 Eval=0.0759
