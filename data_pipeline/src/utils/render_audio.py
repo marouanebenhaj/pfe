@@ -88,7 +88,7 @@ def render_audio(
                             # Convert oscillator_2_transpose to numeric if it's a string
                             if param_name == "oscillator_2_transpose" and isinstance(param_value, str):
                                 try:
-                                    param_value = int(param_value)
+                                    param_value = float(param_value)
                                 except ValueError:
                                     logger.error(f"❌ Could not convert oscillator_2_transpose value '{param_value}' to int. Skipping parameter.")
                                     continue

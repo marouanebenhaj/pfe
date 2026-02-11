@@ -9,112 +9,32 @@ logger = get_logger(__name__)
 
 # --- Define configurations for each timbre (JSONL file, output subfolder, MIDI range) ---
 timbre_configs = {
-    "bass_acid_growl": {
-        "jsonl_file": "bass_acid_growl_presets.jsonl",
-        "min_midi": 12, "max_midi": 48
-    },
     "bass": {
         "jsonl_file": "bass_presets.jsonl",
-        "min_midi": 12, "max_midi": 36
-    },
-    "bass_pluck_slap": {
-        "jsonl_file": "bass_pluck_slap_presets.jsonl",
-        "min_midi": 12, "max_midi": 48
-    },
-    "bass_sub_drone": {
-        "jsonl_file": "bass_sub_drone_presets.jsonl",
-        "min_midi": 12, "max_midi": 48
-    },
-    "bell_tabular_fm": {
-        "jsonl_file": "bell_tabular_fm_presets.jsonl",
-        "min_midi": 48, "max_midi": 84
-    },
-    "brass": {
-        "jsonl_file": "brass_presets.jsonl",
-        "min_midi": 36, "max_midi": 84
-    },
-    "fx_impact_experimental": {
-        "jsonl_file": "fx_impact_experimental_presets.jsonl",
-        "min_midi": 12, "max_midi": 84
-    },
-    "fx_sweep_noise": {
-        "jsonl_file": "fx_sweep_noise_presets.jsonl",
-        "min_midi": 12, "max_midi": 84
-    },
-    "keys_e_piano_bell": {
-        "jsonl_file": "keys_e-piano_bell_presets.jsonl",
-        "min_midi": 36, "max_midi": 84
-    },
-    "keys_organ_clav": {
-        "jsonl_file": "keys_organ_clav_presets.jsonl",
-        "min_midi": 36, "max_midi": 84
+        "min_midi": 12,  # C0: Deep Sub/Rumble
+        "max_midi": 48   # C3: Upper limit for Bass lines/Fills
     },
     "lead": {
         "jsonl_file": "lead_presets.jsonl",
-        "min_midi": 48, "max_midi": 84
-    },
-    "lead_bright_acid": {
-        "jsonl_file": "lead_bright_acid_presets.jsonl",
-        "min_midi": 60, "max_midi": 84
-    },
-    "lead_fm_bell": {
-        "jsonl_file": "lead_fm_bell_presets.jsonl",
-        "min_midi": 48, "max_midi": 84
-    },
-    "lead_plucky_glide": {
-        "jsonl_file": "lead_plucky_glide_presets.jsonl",
-        "min_midi": 48, "max_midi": 84
-    },
-    "lead_soft_expressive": {
-        "jsonl_file": "lead_soft_expressive_presets.jsonl",
-        "min_midi": 48, "max_midi": 84
-    },
-    "mallet_marimba_xylophone": {
-        "jsonl_file": "mallet_marimba_xylophone_presets.jsonl",
-        "min_midi": 60, "max_midi": 84
+        "min_midi": 48,  # C3: Standard Lead territory
+        "max_midi": 84   # C6: High Screaming Solos
     },
     "pad": {
         "jsonl_file": "pad_presets.jsonl",
-        "min_midi": 36, "max_midi": 60
-    },
-    "pad_evolving_drone": {
-        "jsonl_file": "pad_evolving_drone_presets.jsonl",
-        "min_midi": 24, "max_midi": 72
-    },
-    "pad_warm_string_choir": {
-        "jsonl_file": "pad_warm_string_choir_presets.jsonl",
-        "min_midi": 36, "max_midi": 72
+        "min_midi": 36,  # C2: Low enough for body, but avoids chord muddiness
+        "max_midi": 72   # C5: High enough for "Air" and "Shimmer"
     },
     "percs": {
         "jsonl_file": "percs_presets.jsonl",
-        "min_midi": 24, "max_midi": 72
-    },
-    "percs_high": {
-        "jsonl_file": "percs_high_presets.jsonl",
-        "min_midi": 48, "max_midi": 84
-    },
-    "percs_mid": {
-        "jsonl_file": "percs_mid_presets.jsonl",
-        "min_midi": 36, "max_midi": 72
-    },
-    "pluck_guitar_harp": {
-        "jsonl_file": "pluck_guitar_harp_presets.jsonl",
-        "min_midi": 48, "max_midi": 84
-    },
-    "pluck_synth_bell": {
-        "jsonl_file": "pluck_synth_bell_presets.jsonl",
-        "min_midi": 48, "max_midi": 84
+        "min_midi": 24,  # C1: Low for Kicks/Toms
+        "max_midi": 84   # C6: High for Hats/Snares/Cymbals
     },
     "random": {
         "jsonl_file": "random_presets.jsonl",
-        "min_midi": 12, "max_midi": 84
-    },
-    "strings": {
-        "jsonl_file": "strings_presets.jsonl",
-        "min_midi": 24, "max_midi": 84
+        "min_midi": 12,  # Full musical range
+        "max_midi": 84   # Capped at C6 to avoid painful ultrasonic frequencies
     }
 }
-
 
 def get_processed_presets(combined_dataset_file):
     """

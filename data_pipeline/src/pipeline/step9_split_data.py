@@ -8,7 +8,7 @@ logger = get_logger(__name__)
 
 
 def run_step9_multi_split(
-    num_splits: int = 10,
+    num_splits: int = 5,
     source_filename: str = "combined_with_specs_numeric.jsonl",
     train_filename: str = "train.jsonl",
     eval_filename: str = "eval.jsonl",
