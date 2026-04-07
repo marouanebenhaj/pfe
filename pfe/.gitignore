@@ -1,0 +1,48 @@
+# --- Project Specific Ignores ---
+venv/
+venv311/
+__pycache__/
+.vscode/
+.idea/
+draft/
+testData/
+models/TEST_WAV/*
+
+# --- Checkpoints & Logs Logic ---
+# Allow Git to look into these folders
+!checkpoints/
+!data_pipeline/checkpoints/
+
+# Ignore everything inside them by default
+checkpoints/*
+data_pipeline/checkpoints/*
+
+# But DO NOT ignore subdirectories (so Git can find the logs)
+!checkpoints/**/
+!data_pipeline/checkpoints/**/
+
+# But DO NOT ignore the log files
+!checkpoints/**/*.txt
+!data_pipeline/checkpoints/**/*.txt
+
+# Explicitly ignore all heavy model weights everywhere
+*.pt
+*.pth
+*.ckpt
+
+# --- Data Pipeline & Vital Synth Assets ---
+data_pipeline/data/spectrograms/
+data_pipeline/data/audio/*
+data_pipeline/data/dataset/*
+data_pipeline/data/presets/*
+data_pipeline/data/normalization/*
+data_pipeline/data/splits/*
+
+# Parameter Files
+data_pipeline/data/parameters/discrete_values/*
+data_pipeline/data/parameters/study_parameters.json
+data_pipeline/data/parameters/vital_all_parameters.json
+
+# --- OS Specific ---
+.DS_Store
+Thumbs.db
