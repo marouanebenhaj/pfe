@@ -68,8 +68,8 @@ venv\Scripts\activate
 [~] 11. Train all 6 models via train_all_v3.bat — IN PROGRESS as of 2026-04-13
           convnext-tiny-v2      : training (ep 8/40 when last checked, eval MAE=0.0689)
           convnext-tiny-v2-nopitch : pending
-          ast-base-v2           : pending
-          ast-base-v2-nopitch   : pending
+          ast-small-v2          : pending
+          ast-small-v2-nopitch  : pending
           baseline-v2           : pending
           baseline-v2-nopitch   : pending
 
@@ -143,8 +143,8 @@ cd C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\syn
 # MAE only (fast — no Vital render needed)
 python -m models.test --model_name convnext-tiny-v2          --mss_subset 0
 python -m models.test --model_name convnext-tiny-v2-nopitch  --mss_subset 0
-python -m models.test --model_name ast-base-v2               --mss_subset 0
-python -m models.test --model_name ast-base-v2-nopitch       --mss_subset 0
+python -m models.test --model_name ast-small-v2              --mss_subset 0
+python -m models.test --model_name ast-small-v2-nopitch      --mss_subset 0
 python -m models.test --model_name baseline-v2               --mss_subset 0
 python -m models.test --model_name baseline-v2-nopitch       --mss_subset 0
 
@@ -198,8 +198,8 @@ Applied in `MultiScaleMelDataset.__getitem__` during training only:
 |---|---|---|---|---|---|---|
 | `convnext-tiny-v2` | ConvNeXt-tiny | 40 | 384 | 2e-3 | 5e-3 | With FiLM pitch |
 | `convnext-tiny-v2-nopitch` | ConvNeXt-tiny | 40 | 384 | 2e-3 | 5e-3 | No pitch input |
-| `ast-base-v2` | ViT-base | 40 | 128 | 8e-4 | 5e-3 | With FiLM pitch |
-| `ast-base-v2-nopitch` | ViT-base | 40 | 128 | 8e-4 | 5e-3 | No pitch input |
+| `ast-small-v2` | ViT-small | 40 | 256 | 1.5e-3 | 5e-3 | With FiLM pitch |
+| `ast-small-v2-nopitch` | ViT-small | 40 | 256 | 1.5e-3 | 5e-3 | No pitch input |
 | `baseline-v2` | Custom CNN | 50 | 512 | 3e-3 | 1e-3 | With FiLM pitch |
 | `baseline-v2-nopitch` | Custom CNN | 50 | 512 | 3e-3 | 1e-3 | No pitch input |
 

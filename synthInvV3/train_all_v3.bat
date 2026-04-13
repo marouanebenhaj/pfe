@@ -6,7 +6,7 @@ set ROOT=C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthI
 
 echo ============================================================
 echo  SynthInvV3 Training  --  RTX 4090 24GB
-echo  Models: convnext-tiny, ast-base, baseline  x  pitch / nopitch
+echo  Models: convnext-tiny, ast-small, baseline  x  pitch / nopitch
 echo  Dataset: ~167k samples (3 MIDI notes per preset)
 echo ============================================================
 
@@ -39,33 +39,33 @@ echo [2/6] convnext-tiny-v2-nopitch   (40 ep, bs=384, lr=2e-3, wd=5e-3, specaugm
     --specaugment
 if %ERRORLEVEL% neq 0 ( echo ERROR: convnext-tiny-v2-nopitch failed & pause & exit /b 1 )
 
-REM ── 3/6  ast-base-v2 (with pitch) ───────────────────────────
+REM ── 3/6  ast-small-v2 (with pitch) ──────────────────────────
 echo.
-echo [3/6] ast-base-v2        (40 ep, bs=128, lr=8e-4, wd=5e-3, specaugment)
+echo [3/6] ast-small-v2       (40 ep, bs=256, lr=1.5e-3, wd=5e-3, specaugment)
 %PYTHON% -m models.train ^
-    --model_name    ast-base-v2 ^
+    --model_name    ast-small-v2 ^
     --epochs        40 ^
-    --batch_size    128 ^
-    --lr            8e-4 ^
+    --batch_size    256 ^
+    --lr            1.5e-3 ^
     --weight_decay  5e-3 ^
     --num_workers   8 ^
     --weighted_loss ^
     --specaugment
-if %ERRORLEVEL% neq 0 ( echo ERROR: ast-base-v2 failed & pause & exit /b 1 )
+if %ERRORLEVEL% neq 0 ( echo ERROR: ast-small-v2 failed & pause & exit /b 1 )
 
-REM ── 4/6  ast-base-v2-nopitch ────────────────────────────────
+REM ── 4/6  ast-small-v2-nopitch ───────────────────────────────
 echo.
-echo [4/6] ast-base-v2-nopitch        (40 ep, bs=128, lr=8e-4, wd=5e-3, specaugment)
+echo [4/6] ast-small-v2-nopitch       (40 ep, bs=256, lr=1.5e-3, wd=5e-3, specaugment)
 %PYTHON% -m models.train ^
-    --model_name    ast-base-v2-nopitch ^
+    --model_name    ast-small-v2-nopitch ^
     --epochs        40 ^
-    --batch_size    128 ^
-    --lr            8e-4 ^
+    --batch_size    256 ^
+    --lr            1.5e-3 ^
     --weight_decay  5e-3 ^
     --num_workers   8 ^
     --weighted_loss ^
     --specaugment
-if %ERRORLEVEL% neq 0 ( echo ERROR: ast-base-v2-nopitch failed & pause & exit /b 1 )
+if %ERRORLEVEL% neq 0 ( echo ERROR: ast-small-v2-nopitch failed & pause & exit /b 1 )
 
 REM ── 5/6  baseline-v2 (with pitch) ───────────────────────────
 echo.
@@ -101,8 +101,8 @@ echo  All V3 training complete.
 echo  Run test.py on each model to evaluate MAE:
 echo    python models/test.py --model_name convnext-tiny-v2
 echo    python models/test.py --model_name convnext-tiny-v2-nopitch
-echo    python models/test.py --model_name ast-base-v2
-echo    python models/test.py --model_name ast-base-v2-nopitch
+echo    python models/test.py --model_name ast-small-v2
+echo    python models/test.py --model_name ast-small-v2-nopitch
 echo    python models/test.py --model_name baseline-v2
 echo    python models/test.py --model_name baseline-v2-nopitch
 echo ============================================================
