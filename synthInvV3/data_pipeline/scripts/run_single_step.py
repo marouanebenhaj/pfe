@@ -8,7 +8,9 @@ import sys
 import argparse
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+_data_pipeline_root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_data_pipeline_root))           # for config.*
+sys.path.insert(0, str(_data_pipeline_root / "src"))   # for src.pipeline.*
 
 from src.pipeline.step6_remove_silent_clips import run_step6_filter_silence
 from src.pipeline.step7_audio_to_mels import run_step7_multiscale_preprocessing

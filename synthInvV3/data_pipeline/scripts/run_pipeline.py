@@ -6,7 +6,9 @@ import sys
 from pathlib import Path
 
 # Allow imports from data_pipeline root
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+_data_pipeline_root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_data_pipeline_root))           # for config.*
+sys.path.insert(0, str(_data_pipeline_root / "src"))   # for src.pipeline.*
 
 from src.pipeline.step6_remove_silent_clips import run_step6_filter_silence
 from src.pipeline.step7_audio_to_mels import run_step7_multiscale_preprocessing
@@ -16,7 +18,7 @@ from src.pipeline.step10_normalize import step10_normalize
 
 STEPS = [
     (6, "Silence filtering",               run_step6_filter_silence),
-    (7, "Multi-scale mel extraction",      run_step7_multiscale_preprocessing),
+    (7, "Multi-scale mel extraction",      lambda: run_step7_multiscale_preprocessing(overwrite=True)),
     (8, "Convert params to numeric",       step8_convert_to_number),
     (9, "Preset-level 80/10/10 split",      run_step9_multi_split),
     (10, "Normalize spectrograms + params", lambda: step10_normalize(recompute_stats=True)),

@@ -39,8 +39,48 @@ from config.parameters_config import NORMALIZATION_CONFIG
 
 # ── Parameter denormalization ─────────────────────────────────────────────────
 import math
+import bisect
 
 _EPS_TIME = 1e-4
+
+# Discrete valid values for parameters that only accept specific Vital values.
+# Loaded once at import time from pfe/data_pipeline/data/parameters/discrete_values/.
+_DISCRETE_VALUES_DIR = (
+    Path(__file__).resolve().parents[2]   # SynthInv/
+    / "pfe" / "data_pipeline" / "data" / "parameters" / "discrete_values"
+)
+
+def _parse_discrete_value(s: str) -> float:
+    """Strip unit suffixes and return float. e.g. '4.5 secs' → 4.5, '3v' → 3.0, '-12.0' → -12.0"""
+    return float(s.replace(" secs", "").replace(" semitones", "").replace("v", "").strip())
+
+def _load_discrete_values() -> Dict[str, List[float]]:
+    result: Dict[str, List[float]] = {}
+    if not _DISCRETE_VALUES_DIR.exists():
+        return result
+    for json_file in _DISCRETE_VALUES_DIR.glob("*_values.json"):
+        param_name = json_file.stem.replace("_values", "")
+        try:
+            data = json.loads(json_file.read_text(encoding="utf-8"))
+            raw = data["values"] if isinstance(data, dict) else data
+            result[param_name] = sorted(_parse_discrete_value(v) for v in raw)
+        except Exception:
+            pass
+    return result
+
+DISCRETE_VALUES: Dict[str, List[float]] = _load_discrete_values()
+
+
+def _snap_to_nearest(value: float, sorted_vals: List[float]) -> float:
+    """Return the element in sorted_vals closest to value."""
+    idx = bisect.bisect_left(sorted_vals, value)
+    if idx == 0:
+        return sorted_vals[0]
+    if idx == len(sorted_vals):
+        return sorted_vals[-1]
+    lo, hi = sorted_vals[idx - 1], sorted_vals[idx]
+    return lo if abs(value - lo) <= abs(value - hi) else hi
+
 
 def denormalize_param(name: str, value_norm: float) -> float:
     cfg  = NORMALIZATION_CONFIG["parameters"][name]
@@ -50,12 +90,36 @@ def denormalize_param(name: str, value_norm: float) -> float:
         zmin = math.log10(max(xmin, _EPS_TIME))
         zmax = math.log10(max(xmax, _EPS_TIME))
         z    = value_norm * (zmax - zmin) + zmin
-        return float(10 ** z)
-    return float(value_norm * (xmax - xmin) + xmin)
+        continuous = float(10 ** z)
+    else:
+        continuous = float(value_norm * (xmax - xmin) + xmin)
+
+    # Snap discrete parameters to the nearest valid Vital value
+    if name in DISCRETE_VALUES:
+        return _snap_to_nearest(continuous, DISCRETE_VALUES[name])
+    return continuous
 
 
 def denormalize_params(predicted_norm: List[float], param_order: List[str]) -> Dict[str, float]:
     return {name: denormalize_param(name, v) for name, v in zip(param_order, predicted_norm)}
+
+
+def format_for_vital(name: str, value: float):
+    """
+    Convert a denormalized float to the exact format Vital's pedalboard API expects.
+    Discrete params with units must be strings (e.g. "0.45 secs", "2v", "-27.8 semitones").
+    Continuous params are passed as plain floats.
+    """
+    if name in ("envelope_1_attack", "envelope_1_decay",
+                "envelope_2_attack", "envelope_2_decay"):
+        return f"{value} secs"
+    if name == "filter_1_cutoff":
+        return f"{value} semitones"
+    if name == "oscillator_1_unison_voices":
+        return f"{int(round(value))}v"
+    if name == "oscillator_2_transpose":
+        return str(value)
+    return value   # float — wave_frame, level, detune, resonance, etc.
 
 
 # ── MSS computation ───────────────────────────────────────────────────────────
@@ -63,7 +127,7 @@ def denormalize_params(predicted_norm: List[float], param_order: List[str]) -> D
 def mss_loss(
     audio_a: np.ndarray,
     audio_b: np.ndarray,
-    fft_sizes: Tuple[int, ...] = (2048, 1024, 512, 256, 128),
+    fft_sizes: Tuple[int, ...] = (8192, 2048, 512, 128),
 ) -> Dict[str, float]:
     """
     Multi-Scale Spectral loss between two mono audio arrays.
@@ -119,7 +183,8 @@ def render_with_vital(
 
         for param_name, param_value in param_dict.items():
             try:
-                setattr(plugin, param_name, param_value)
+                vital_value = format_for_vital(param_name, param_value)
+                setattr(plugin, param_name, vital_value)
             except (AttributeError, Exception):
                 pass  # Skip unknown/inapplicable params
 
@@ -172,8 +237,12 @@ def evaluate_mss_subset(
 
     for i, row in enumerate(subset):
         try:
-            # Load the original audio
+            # Load the original audio — re-anchor path if dataset was built on a different machine
             orig_audio_path = Path(row.get("audio_file_path", ""))
+            if not orig_audio_path.exists():
+                # Fall back: look up just the filename in the local pfe audio directory
+                local_audio_dir = PROJECT_ROOT.parent / "pfe" / "data_pipeline" / "data" / "audio"
+                orig_audio_path = local_audio_dir / orig_audio_path.name
             if not orig_audio_path.exists():
                 continue
 
@@ -291,13 +360,13 @@ def test_all_splits(args: argparse.Namespace) -> None:
     param_order = get_param_order()
     collate_fn  = get_collate_fn(args.model_name, multiscale)
 
-    split_results: List[Dict[str, float]] = []
+    split_results:     List[Dict[str, float]] = []
+    split_mss_results: List[Dict[str, float]] = []
     best_split_idx     = -1
     best_split_mae     = float("inf")
     best_split_metrics: Dict[str, float] = {}
-    best_split_rows:    List[Dict[str, Any]] = []
 
-    # ── Tier 1: MAE across all splits ────────────────────────────────────────
+    # ── Tier 1: MAE + MSS across all splits ──────────────────────────────────
     for split_idx in range(5):
         log(f"\nTesting Split {split_idx}...")
 
@@ -337,15 +406,29 @@ def test_all_splits(args: argparse.Namespace) -> None:
             best_split_mae     = mae
             best_split_idx     = split_idx
             best_split_metrics = metrics
-            # Keep model + rows for MSS evaluation
-            best_model     = model
-            best_split_rows = test_ds.rows
+
+        # MSS for this split
+        if args.mss_subset > 0:
+            log(f"    Running MSS (N={args.mss_subset})...")
+            mss = evaluate_mss_subset(
+                model      = model,
+                test_rows  = test_ds.rows,
+                param_order= param_order,
+                device     = device,
+                model_name = args.model_name,
+                multiscale = multiscale,
+                n_subset   = args.mss_subset,
+                seed       = 42 + split_idx,
+            )
+            if mss:
+                log(f"    MSS avg: {mss['mss_avg']:.4f} (N={int(mss['n_samples'])})")
+                split_mss_results.append(mss)
 
     if not split_results:
         log("\nNo splits evaluated.")
         return
 
-    # ── Aggregate ─────────────────────────────────────────────────────────────
+    # ── Aggregate MAE ─────────────────────────────────────────────────────────
     maes     = [r["mae"] for r in split_results]
     mean_mae = float(np.mean(maes))
     std_mae  = float(np.std(maes))
@@ -361,30 +444,21 @@ def test_all_splits(args: argparse.Namespace) -> None:
         name = k[len("mae/"):]
         log(f" {name:<35}: {best_split_metrics[k]:.4f}")
 
-    # ── Tier 2: MSS on random subset ──────────────────────────────────────────
-    if args.mss_subset > 0 and best_split_idx >= 0:
+    # ── Aggregate MSS ─────────────────────────────────────────────────────────
+    if split_mss_results:
         log(f"\n{'='*42}")
-        log(f"   MSS EVALUATION (N={args.mss_subset} subset, Split {best_split_idx})")
+        log(f"   MSS EVALUATION (N={args.mss_subset}/split, {len(split_mss_results)} splits)")
         log(f"{'='*42}")
-
-        mss_results = evaluate_mss_subset(
-            model      = best_model,
-            test_rows  = best_split_rows,
-            param_order= param_order,
-            device     = device,
-            model_name = args.model_name,
-            multiscale = multiscale,
-            n_subset   = args.mss_subset,
-            seed       = 42,
-        )
-
-        if mss_results:
-            for n_fft in (2048, 1024, 512, 256, 128):
-                log(f"MSS @ FFT-{n_fft:<5}: {mss_results.get(f'mss_fft{n_fft}', float('nan')):.4f}")
-            log(f"MSS Average    : {mss_results.get('mss_avg', float('nan')):.4f}")
-            log(f"Samples used   : {int(mss_results.get('n_samples', 0))}")
-        else:
-            log("MSS evaluation failed (Vital unavailable or no valid samples).")
+        for n_fft in (8192, 2048, 512, 128):
+            key = f"mss_fft{n_fft}"
+            vals = [r[key] for r in split_mss_results if key in r]
+            if vals:
+                log(f"MSS @ FFT-{n_fft:<5}: {np.mean(vals):.4f} ± {np.std(vals):.4f}")
+        avg_vals = [r["mss_avg"] for r in split_mss_results]
+        log(f"MSS Average    : {np.mean(avg_vals):.4f} ± {np.std(avg_vals):.4f}")
+        log(f"Total samples  : {sum(int(r['n_samples']) for r in split_mss_results)}")
+    elif args.mss_subset > 0:
+        log("MSS evaluation failed (Vital unavailable or no valid samples).")
 
     log(f"\nResults saved to: {log_path}")
 
@@ -396,8 +470,8 @@ def parse_args() -> argparse.Namespace:
                    help=f"One of: {list(PRESETS)}")
     p.add_argument("--batch_size",    type=int, default=256)
     p.add_argument("--num_workers",   type=int, default=4)
-    p.add_argument("--mss_subset",    type=int, default=100,
-                   help="Number of samples to evaluate with Vital MSS (0 = skip)")
+    p.add_argument("--mss_subset",    type=int, default=150,
+                   help="Number of samples per split to evaluate with Vital MSS (0 = skip)")
     p.add_argument("--no_multiscale", action="store_true",
                    help="Use mid-scale only (for *-mid ablation presets)")
     return p.parse_args()

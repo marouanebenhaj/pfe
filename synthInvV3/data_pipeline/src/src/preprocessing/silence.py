@@ -58,7 +58,14 @@ def filter_silent_jsonl(
     peak_db_threshold: float = -30.0,
     frame_length: int = 512,
     hop_length: int = 128,
+    audio_dir: str | None = None,
 ):
+    """
+    If audio_dir is provided, resolves each row's audio by filename only
+    (ignoring the stored path prefix). This handles rows rendered on a
+    different machine where the absolute path no longer exists.
+    """
+    from pathlib import Path as _Path
     kept = 0
     skipped = 0
 
@@ -72,7 +79,11 @@ def filter_silent_jsonl(
         for i, line in enumerate(fin, 1):
             try:
                 row = json.loads(line)
-                wav_path = row.get("audio_file_path")
+                stored_path = row.get("audio_file_path")
+                if audio_dir and stored_path:
+                    wav_path = str(_Path(audio_dir) / _Path(stored_path).name)
+                else:
+                    wav_path = stored_path
                 preset_id = row.get("preset_id", f"line{i}")
                 timbre = (row.get("timbre") or "").lower()
 

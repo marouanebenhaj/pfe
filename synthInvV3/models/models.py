@@ -517,7 +517,11 @@ PRESETS: Dict[str, Any] = {
     "convnext-tiny-v2-flathead": ConvNeXtV2Config(use_grouped_head=False),
 
     # ── Ablation: no pitch ────────────────────────────────────────────────────
-    "convnext-tiny-v2-nopitch": ConvNeXtV2Config(use_pitch=False),
+    "convnext-tiny-v2-nopitch":  ConvNeXtV2Config(pretrained_model_name="convnext_tiny_in22k",  use_pitch=False),
+    "convnext-base-v2-nopitch":  ConvNeXtV2Config(pretrained_model_name="convnext_base_in22k",  fusion_hidden=512, use_pitch=False),
+    "ast-small-v2-nopitch":      ASTV2Config(pretrained_model_name="vit_small_patch16_224",     use_pitch=False),
+    "ast-base-v2-nopitch":       ASTV2Config(pretrained_model_name="vit_base_patch16_224",      use_pitch=False),
+    "baseline-v2-nopitch":       BaselineV2Config(use_pitch=False),
 
     # ── Ablation: uniform loss (training flag only, same architecture) ────────
     "convnext-tiny-v2-unweighted": ConvNeXtV2Config(),

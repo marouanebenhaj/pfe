@@ -14,12 +14,10 @@ venv/
 env/
 
 # ── Model checkpoints ─────────────────────────────────────────────────────────
-# Keep directory structure but ignore weight files and logs
+# Ignore weight files; keep training/test logs
 **/*.pt
 **/*.pth
 **/*.ckpt
-**/checkpoints/*/training_log.txt
-**/checkpoints/*/test_results.txt
 
 # ── Audio files ───────────────────────────────────────────────────────────────
 **/*.wav

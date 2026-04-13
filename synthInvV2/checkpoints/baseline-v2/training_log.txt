@@ -1,0 +1,8 @@
+Training baseline-v2
+========================================
+multiscale=True  weighted_loss=True
+Device: cuda | Checkpoints: C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\synthInvV2\checkpoints\baseline-v2
+
+--- Split 0 ---
+Total params: 9,981,232  Trainable: 9,981,232
+torch.compile: False

@@ -25,11 +25,12 @@ Two bottlenecks were identified from the training logs:
 
 | Component | V2 | V3 |
 |---|---|---|
-| Dataset size | 42,520 (1 MIDI note/preset) | ~127,000 (3 MIDI notes/preset) |
+| Dataset size | 42,520 (1 MIDI note/preset) | ~167,000 (3 MIDI notes/preset) |
 | Rendering | step5: 1 random note per preset | step5b: 3 fixed notes per preset |
 | Training augmentation | None | SpecAugment (time + freq masking) |
 | Model architecture | ConvNeXt/AST/Baseline + FiLM + GroupedHead | Same — no changes |
 | Loss, optimizer, LR | Weighted SmoothL1, AdamW, OneCycleLR | Same |
+| test.py | V2-only, 5-fold, original WAV needed | Universal V2+V3, Vital re-render for MSS |
 
 ---
 
@@ -49,42 +50,55 @@ venv\Scripts\activate
 ## Build Checklist (Resume Here if Context Ran Out)
 
 ```
-[x] 1. Create synthInvV3/CLAUDE.md                          ← this file
-[x] 2. Create V3 folder skeleton
-[x] 3. Copy unchanged files from V2
-[x] 4. Write synthInvV3/data_pipeline/config/file_paths.py
-[x] 5. Write synthInvV3/models/train.py  (+ SpecAugment)
-[x] 6. Write synthInvV3/train_all_v3.bat
-[x] 7. Write pfe/data_pipeline/src/pipeline/step5b_multi_midi_render.py
+[x] 1.  Create synthInvV3/CLAUDE.md
+[x] 2.  Create V3 folder skeleton
+[x] 3.  Copy unchanged files from V2
+[x] 4.  Write synthInvV3/data_pipeline/config/file_paths.py
+[x] 5.  Write synthInvV3/models/train.py  (+ SpecAugment)
+[x] 6.  Write synthInvV3/train_all_v3.bat
+[x] 7.  Write pfe/data_pipeline/src/pipeline/step5b_multi_midi_render.py
+[x] 8.  Run step5b  — DONE: 167,572 entries in pfe combined_dataset.jsonl
+[x] 9.  Run V3 data pipeline steps 6-10 — DONE
+          - Step 6: ~167,572 rows kept (silence filter passes all — no truly silent clips)
+          - Step 7: multi-scale mels extracted in ~23 min (GPU torchaudio, harmonic vectors REMOVED)
+          - Step 8: param string → float conversion complete
+          - Step 9: preset-level split — 1 split only (split_0): 133,994 train / 16,803 eval / 16,775 test
+          - Step 10: Z-score normalization complete
+[x] 10. Rewrite synthInvV3/models/test.py as universal evaluation script (V2+V3)
+[~] 11. Train all 6 models via train_all_v3.bat — IN PROGRESS as of 2026-04-13
+          convnext-tiny-v2      : training (ep 8/40 when last checked, eval MAE=0.0689)
+          convnext-tiny-v2-nopitch : pending
+          ast-base-v2           : pending
+          ast-base-v2-nopitch   : pending
+          baseline-v2           : pending
+          baseline-v2-nopitch   : pending
 
-[ ] 8. Run step5b  (overnight — ~126k Vital renders)
-        cd C:\...\SynthInv\pfe\data_pipeline
-        ..\venv\Scripts\python.exe -m src.pipeline.step5b_multi_midi_render
-        Expected: ~168,000 entries in combined_dataset.jsonl
-
-[ ] 9. Run V3 data pipeline steps 6-10
-        cd C:\...\SynthInv\synthInvV3\data_pipeline
-        ..\..\..\pfe\venv\Scripts\python.exe scripts\run_pipeline.py
-        Expected: splits/split_0..4 with ~127,000 samples total
-
-[ ] 10. Train all models
-        cd C:\...\SynthInv\synthInvV3
-        train_all_v3.bat
-
-[ ] 11. Test all models
-        cd C:\...\SynthInv\synthInvV3
-        python models\test.py --model_name convnext-tiny-v2 --mss_subset 0
-        python models\test.py --model_name convnext-base-v2 --mss_subset 0
-        python models\test.py --model_name ast-small-v2     --mss_subset 0
-        python models\test.py --model_name ast-base-v2      --mss_subset 0
-        python models\test.py --model_name baseline-v2      --mss_subset 0
+[ ] 12. Evaluate all 6 models after training (see commands below)
+[ ] 13. Compare V3 vs V2 results; determine whether pitch FiLM helps
 ```
+
+---
+
+## IMPORTANT: Training State
+
+Training was launched via `train_all_v3.bat` (running as a background process).
+**Check if training finished** before doing anything with models:
+
+```bash
+# Check which models have checkpoints
+ls synthInvV3/checkpoints/
+
+# Check latest epoch for a model
+tail -5 synthInvV3/checkpoints/convnext-tiny-v2/training_log.txt
+```
+
+If training is still running, do not interrupt — just wait or do other work.
 
 ---
 
 ## Commands Reference
 
-### Data Pipeline
+### Data Pipeline (all steps already complete — do not re-run unless rebuilding)
 
 ```bash
 cd synthInvV3/data_pipeline
@@ -99,45 +113,56 @@ python scripts/run_single_step.py 7 --overwrite
 ```
 
 **Step descriptions:**
-- Step 6: Silence filtering — copies/filters pfe's combined_dataset.jsonl
-- Step 7: Multi-scale mel extraction — generates fine/mid/coarse .npy files
+- Step 6: Silence filtering — filters pfe's combined_dataset.jsonl. Uses `audio_dir` to resolve
+          paths by filename only (fixes old-machine path prefix in first 44k rows).
+- Step 7: Multi-scale mel extraction — generates fine/mid/coarse .npy files.
+          Harmonic vectors NOT generated (not used in training, removed for speed).
 - Step 8: Convert param strings to floats ("2.5 secs" → 2.5)
-- Step 9: Preset-level 80/10/10 split (all renders of same preset go to same partition — prevents leakage)
+- Step 9: Preset-level 80/10/10 split — **ONE split only** (split_0), not 5-fold.
+          All renders of same preset go to same partition (prevents leakage).
 - Step 10: Z-score normalize mels, normalize 16 parameters
-
-### New Audio Rendering (run BEFORE step 6)
-
-```bash
-cd C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\pfe\data_pipeline
-..\venv\Scripts\python.exe -m src.pipeline.step5b_multi_midi_render
-```
 
 ### Model Training
 
 ```bash
-cd synthInvV3
+cd C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\synthInvV3
 
-# Train single model
-python models/train.py --model_name convnext-tiny-v2 --epochs 40 --batch_size 384 \
+# Train all 6 models sequentially (use this — handles module paths correctly)
+cmd //c train_all_v3.bat
+
+# Train a single model manually (run from project root with -m flag)
+python -m models.train --model_name convnext-tiny-v2 --epochs 40 --batch_size 384 \
     --lr 2e-3 --weight_decay 5e-3 --num_workers 8 --weighted_loss --specaugment
-
-# Train all models (recommended)
-train_all_v3.bat
 ```
 
-### Testing
+### Testing / Evaluation (run after training completes)
 
 ```bash
-python models/test.py --model_name convnext-tiny-v2 --mss_subset 0
+cd C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\synthInvV3
+
+# MAE only (fast — no Vital render needed)
+python -m models.test --model_name convnext-tiny-v2          --mss_subset 0
+python -m models.test --model_name convnext-tiny-v2-nopitch  --mss_subset 0
+python -m models.test --model_name ast-base-v2               --mss_subset 0
+python -m models.test --model_name ast-base-v2-nopitch       --mss_subset 0
+python -m models.test --model_name baseline-v2               --mss_subset 0
+python -m models.test --model_name baseline-v2-nopitch       --mss_subset 0
+
+# With MSS (requires Vital VST3 plugin — slower, 100 Vital renders per model)
+python -m models.test --model_name convnext-tiny-v2 --mss_subset 100
 ```
 
-Results saved to `checkpoints/{model_name}/test_results.txt`
+Results saved to `checkpoints/{model_name}/test_results.txt`.
 
-### Inference + Render
+**For V2 model evaluation:**
+```bash
+python -m models.test --model_name convnext-tiny-v2 --version v2 --mss_subset 0
+```
+
+### Inference
 
 ```bash
-python models/inference.py audio.wav --model_name convnext-tiny-v2 --split 0 \
-    --midi_note 60 --render --output out.wav
+python -m models.inference audio.wav --model_name convnext-tiny-v2 --midi_note 60
 ```
 
 ---
@@ -167,15 +192,32 @@ Applied in `MultiScaleMelDataset.__getitem__` during training only:
 
 ---
 
-## Available Model Presets
+## Models Being Trained (V3)
 
-| Preset | Architecture | Epochs | Batch | LR | Notes |
-|---|---|---|---|---|---|
-| `convnext-tiny-v2` | ConvNeXt-tiny | 40 | 384 | 2e-3 | Primary model |
-| `convnext-base-v2` | ConvNeXt-base | 40 | 256 | 1e-3 | Larger backbone |
-| `ast-small-v2` | ViT-small | 40 | 256 | 1.5e-3 | |
-| `ast-base-v2` | ViT-base | 40 | 128 | 8e-4 | |
-| `baseline-v2` | Custom CNN | 50 | 512 | 3e-3 | Trains from scratch |
+| Preset | Architecture | Epochs | Batch | LR | WD | Notes |
+|---|---|---|---|---|---|---|
+| `convnext-tiny-v2` | ConvNeXt-tiny | 40 | 384 | 2e-3 | 5e-3 | With FiLM pitch |
+| `convnext-tiny-v2-nopitch` | ConvNeXt-tiny | 40 | 384 | 2e-3 | 5e-3 | No pitch input |
+| `ast-base-v2` | ViT-base | 40 | 128 | 8e-4 | 5e-3 | With FiLM pitch |
+| `ast-base-v2-nopitch` | ViT-base | 40 | 128 | 8e-4 | 5e-3 | No pitch input |
+| `baseline-v2` | Custom CNN | 50 | 512 | 3e-3 | 1e-3 | With FiLM pitch |
+| `baseline-v2-nopitch` | Custom CNN | 50 | 512 | 3e-3 | 1e-3 | No pitch input |
+
+All use `--weighted_loss --specaugment`. Checkpoint: `checkpoints/{model_name}/best_{model_name}.pt`.
+
+---
+
+## test.py — Universal Evaluation Script
+
+`synthInvV3/models/test.py` supports both V2 and V3 models.
+
+**Key design:**
+- `--version v3` (default): uses V3 splits (1 split), loads `best_{name}.pt`
+- `--version v2`: uses V2 splits (5 folds), loads `best_{name}_split_{n}.pt`
+- MSS evaluation renders ground-truth params via Vital (reference) and predicted params via Vital,
+  then computes multi-scale spectral loss between the two. **No original WAV files needed.**
+  (V3 WAV files were deleted after mel extraction to free disk space.)
+- `--mss_subset 0` skips MSS entirely (fast MAE-only evaluation)
 
 ---
 
@@ -196,41 +238,40 @@ any (preset, note) combination already rendered in V2.
 
 ---
 
-## Directory Layout
+## Data Paths
 
 ```
-synthInvV3/
-    CLAUDE.md                   ← this file
-    train_all_v3.bat
-    requirements.txt
-    models/
-        models.py               ← copied from V2 (no changes)
-        train.py                ← V2 + SpecAugment
-        test.py                 ← copied from V2 (no changes)
-        inference.py            ← copied from V2 (no changes)
-    data_pipeline/
-        config/
-            file_paths.py       ← V3-specific paths
-            parameters_config.py
-            vital_config.py
-        scripts/
-            run_pipeline.py
-            run_single_step.py
-        src/                    ← copied from V2 (no changes)
-        data/                   ← generated (not in git)
-            dataset/
-            spectrograms/
-            splits/
-    checkpoints/                ← generated (not in git)
-        convnext-tiny-v2/
-        convnext-base-v2/
-        ast-small-v2/
-        ast-base-v2/
-        baseline-v2/
+pfe audio (44.1kHz WAV, DO NOT DELETE — shared by V2 and V3 pipeline):
+    pfe/data_pipeline/data/audio/
 
-pfe/data_pipeline/src/pipeline/
-    step5b_multi_midi_render.py ← new rendering script (shared with pfe)
+V3 spectrograms (fine/mid/coarse .npy):
+    synthInvV3/data_pipeline/data/spectrograms/multiscale/
+
+V3 splits (single split):
+    synthInvV3/data_pipeline/data/splits/split_0/
+        train_norm.jsonl   (133,994 rows)
+        eval_norm.jsonl    (16,803 rows)
+        test_norm.jsonl    (16,775 rows)
+
+V3 checkpoints:
+    synthInvV3/checkpoints/{model_name}/best_{model_name}.pt
+    synthInvV3/checkpoints/{model_name}/training_log.txt
+    synthInvV3/checkpoints/{model_name}/test_results.txt
 ```
+
+**Note:** V3 raw WAV files have been deleted to free disk space. Only mel .npy files remain.
+The pfe/audio/ WAVs (V2-era, original renders) are still present.
+
+---
+
+## JSONL Key Names (V3 normalized rows)
+
+```
+spec_fine_norm_path, spec_mid_norm_path, spec_coarse_norm_path,
+pitch_norm, normalized_params (dict of 16 params), audio_file_path, midi_note
+```
+
+No `harmonic_vec_path` field (removed in V3 mel extraction).
 
 ---
 
@@ -239,13 +280,15 @@ pfe/data_pipeline/src/pipeline/
 | Model | Mean Test MAE | Best Split MAE |
 |---|---|---|
 | convnext-tiny-v2 (30 ep) | 0.0667 ± 0.0007 | 0.0653 (split 4) |
-| convnext-tiny-v2 (40 ep, wd=5e-3) | ~0.0665 | ~0.0657 |
 
-**V3 target:** < 0.060 mean MAE across all splits.
+**V3 target:** < 0.060 mean MAE.
+
+Early signal (convnext-tiny-v2 epoch 8/40): eval MAE = 0.0689
+(V2 was at ~0.070 at epoch 8, so V3 is on a comparable or better trajectory)
 
 Hardest parameters in V2 (most room for improvement):
 - `oscillator_2_wave_frame`: 0.1491
 - `oscillator_1_wave_frame`: 0.1208
 - `oscillator_2_level`: 0.1073
-- `oscillator_1_level`: 0.0969
 - `oscillator_1_unison_voices`: 0.0987
+- `oscillator_1_level`: 0.0969

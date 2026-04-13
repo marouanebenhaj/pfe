@@ -1,0 +1,373 @@
+Training ast-base-v2
+========================================
+multiscale=True  weighted_loss=True
+Device: cuda | Checkpoints: C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\synthInvV2\checkpoints\ast-base-v2
+
+--- Split 0 ---
+Total params: 87,959,440  Trainable: 87,959,440
+torch.compile: False
+Split 0 Ep 01/40: Train=0.2030  Eval=0.1200  VRAM=2.1GB
+  -> Saved best: 0.1200
+Split 0 Ep 02/40: Train=0.1724  Eval=0.1085  VRAM=7.9GB
+  -> Saved best: 0.1085
+Split 0 Ep 03/40: Train=0.1582  Eval=0.1059  VRAM=7.9GB
+  -> Saved best: 0.1059
+Split 0 Ep 04/40: Train=0.1501  Eval=0.0999  VRAM=7.9GB
+  -> Saved best: 0.0999
+Split 0 Ep 05/40: Train=0.1450  Eval=0.0987  VRAM=7.9GB
+  -> Saved best: 0.0987
+Split 0 Ep 06/40: Train=0.1414  Eval=0.0973  VRAM=7.9GB
+  -> Saved best: 0.0973
+Split 0 Ep 07/40: Train=0.1394  Eval=0.0988  VRAM=7.9GB
+Split 0 Ep 08/40: Train=0.1381  Eval=0.0937  VRAM=7.9GB
+  -> Saved best: 0.0937
+Split 0 Ep 09/40: Train=0.1367  Eval=0.0953  VRAM=7.9GB
+Split 0 Ep 10/40: Train=0.1349  Eval=0.0933  VRAM=7.9GB
+  -> Saved best: 0.0933
+Split 0 Ep 11/40: Train=0.1331  Eval=0.0911  VRAM=7.9GB
+  -> Saved best: 0.0911
+Split 0 Ep 12/40: Train=0.1286  Eval=0.0914  VRAM=7.9GB
+Split 0 Ep 13/40: Train=0.1250  Eval=0.0885  VRAM=7.9GB
+  -> Saved best: 0.0885
+Split 0 Ep 14/40: Train=0.1211  Eval=0.0887  VRAM=7.9GB
+Split 0 Ep 15/40: Train=0.1178  Eval=0.0847  VRAM=7.9GB
+  -> Saved best: 0.0847
+Split 0 Ep 16/40: Train=0.1138  Eval=0.0838  VRAM=7.9GB
+  -> Saved best: 0.0838
+Split 0 Ep 17/40: Train=0.1099  Eval=0.0826  VRAM=7.9GB
+  -> Saved best: 0.0826
+Split 0 Ep 18/40: Train=0.1058  Eval=0.0835  VRAM=7.9GB
+Split 0 Ep 19/40: Train=0.1018  Eval=0.0824  VRAM=7.9GB
+  -> Saved best: 0.0824
+Split 0 Ep 20/40: Train=0.0971  Eval=0.0809  VRAM=7.9GB
+  -> Saved best: 0.0809
+Split 0 Ep 21/40: Train=0.0922  Eval=0.0791  VRAM=7.9GB
+  -> Saved best: 0.0791
+Split 0 Ep 22/40: Train=0.0889  Eval=0.0769  VRAM=7.9GB
+  -> Saved best: 0.0769
+Split 0 Ep 23/40: Train=0.0825  Eval=0.0766  VRAM=7.9GB
+  -> Saved best: 0.0766
+Split 0 Ep 24/40: Train=0.0766  Eval=0.0761  VRAM=7.9GB
+  -> Saved best: 0.0761
+Split 0 Ep 25/40: Train=0.0705  Eval=0.0753  VRAM=7.9GB
+  -> Saved best: 0.0753
+Split 0 Ep 26/40: Train=0.0649  Eval=0.0739  VRAM=7.9GB
+  -> Saved best: 0.0739
+Split 0 Ep 27/40: Train=0.0588  Eval=0.0733  VRAM=7.9GB
+  -> Saved best: 0.0733
+Split 0 Ep 28/40: Train=0.0529  Eval=0.0729  VRAM=7.9GB
+  -> Saved best: 0.0729
+Split 0 Ep 29/40: Train=0.0474  Eval=0.0724  VRAM=7.9GB
+  -> Saved best: 0.0724
+Split 0 Ep 30/40: Train=0.0419  Eval=0.0714  VRAM=7.9GB
+  -> Saved best: 0.0714
+Split 0 Ep 31/40: Train=0.0369  Eval=0.0707  VRAM=7.9GB
+  -> Saved best: 0.0707
+Split 0 Ep 32/40: Train=0.0323  Eval=0.0703  VRAM=7.9GB
+  -> Saved best: 0.0703
+Split 0 Ep 33/40: Train=0.0282  Eval=0.0701  VRAM=7.9GB
+  -> Saved best: 0.0701
+Split 0 Ep 34/40: Train=0.0246  Eval=0.0702  VRAM=7.9GB
+Split 0 Ep 35/40: Train=0.0214  Eval=0.0697  VRAM=7.9GB
+  -> Saved best: 0.0697
+Split 0 Ep 36/40: Train=0.0188  Eval=0.0698  VRAM=7.9GB
+Split 0 Ep 37/40: Train=0.0169  Eval=0.0699  VRAM=7.9GB
+Split 0 Ep 38/40: Train=0.0156  Eval=0.0699  VRAM=7.9GB
+Split 0 Ep 39/40: Train=0.0148  Eval=0.0699  VRAM=7.9GB
+Split 0 Ep 40/40: Train=0.0145  Eval=0.0699  VRAM=7.9GB
+
+--- Split 1 ---
+Split 1 Ep 01/40: Train=0.2047  Eval=0.1190  VRAM=7.9GB
+  -> Saved best: 0.1190
+Split 1 Ep 02/40: Train=0.1721  Eval=0.1089  VRAM=7.9GB
+  -> Saved best: 0.1089
+Split 1 Ep 03/40: Train=0.1568  Eval=0.1028  VRAM=7.9GB
+  -> Saved best: 0.1028
+Split 1 Ep 04/40: Train=0.1495  Eval=0.0996  VRAM=7.9GB
+  -> Saved best: 0.0996
+Split 1 Ep 05/40: Train=0.1451  Eval=0.0962  VRAM=7.9GB
+  -> Saved best: 0.0962
+Split 1 Ep 06/40: Train=0.1420  Eval=0.0958  VRAM=7.9GB
+  -> Saved best: 0.0958
+Split 1 Ep 07/40: Train=0.1409  Eval=0.0954  VRAM=7.9GB
+  -> Saved best: 0.0954
+Split 1 Ep 08/40: Train=0.1384  Eval=0.0954  VRAM=7.9GB
+Split 1 Ep 09/40: Train=0.1379  Eval=0.0964  VRAM=7.9GB
+Split 1 Ep 10/40: Train=0.1363  Eval=0.0940  VRAM=7.9GB
+  -> Saved best: 0.0940
+Split 1 Ep 11/40: Train=0.1347  Eval=0.0922  VRAM=7.9GB
+  -> Saved best: 0.0922
+Split 1 Ep 12/40: Train=0.1316  Eval=0.0914  VRAM=7.9GB
+  -> Saved best: 0.0914
+Split 1 Ep 13/40: Train=0.1286  Eval=0.0873  VRAM=7.9GB
+  -> Saved best: 0.0873
+Split 1 Ep 14/40: Train=0.1236  Eval=0.0883  VRAM=7.9GB
+Split 1 Ep 15/40: Train=0.1196  Eval=0.0851  VRAM=7.9GB
+  -> Saved best: 0.0851
+Split 1 Ep 16/40: Train=0.1156  Eval=0.0850  VRAM=7.9GB
+  -> Saved best: 0.0850
+Split 1 Ep 17/40: Train=0.1119  Eval=0.0841  VRAM=7.9GB
+  -> Saved best: 0.0841
+Split 1 Ep 18/40: Train=0.1086  Eval=0.0825  VRAM=7.9GB
+  -> Saved best: 0.0825
+Split 1 Ep 19/40: Train=0.1045  Eval=0.0811  VRAM=7.9GB
+  -> Saved best: 0.0811
+Split 1 Ep 20/40: Train=0.0999  Eval=0.0796  VRAM=7.9GB
+  -> Saved best: 0.0796
+Split 1 Ep 21/40: Train=0.0956  Eval=0.0788  VRAM=7.9GB
+  -> Saved best: 0.0788
+Split 1 Ep 22/40: Train=0.0909  Eval=0.0773  VRAM=7.9GB
+  -> Saved best: 0.0773
+Split 1 Ep 23/40: Train=0.0846  Eval=0.0767  VRAM=7.9GB
+  -> Saved best: 0.0767
+Split 1 Ep 24/40: Train=0.0792  Eval=0.0763  VRAM=7.9GB
+  -> Saved best: 0.0763
+Split 1 Ep 25/40: Train=0.0731  Eval=0.0752  VRAM=7.9GB
+  -> Saved best: 0.0752
+Split 1 Ep 26/40: Train=0.0673  Eval=0.0742  VRAM=7.9GB
+  -> Saved best: 0.0742
+Split 1 Ep 27/40: Train=0.0614  Eval=0.0733  VRAM=7.9GB
+  -> Saved best: 0.0733
+Split 1 Ep 28/40: Train=0.0553  Eval=0.0724  VRAM=7.9GB
+  -> Saved best: 0.0724
+Split 1 Ep 29/40: Train=0.0497  Eval=0.0720  VRAM=7.9GB
+  -> Saved best: 0.0720
+Split 1 Ep 30/40: Train=0.0441  Eval=0.0712  VRAM=7.9GB
+  -> Saved best: 0.0712
+Split 1 Ep 31/40: Train=0.0388  Eval=0.0706  VRAM=7.9GB
+  -> Saved best: 0.0706
+Split 1 Ep 32/40: Train=0.0340  Eval=0.0703  VRAM=7.9GB
+  -> Saved best: 0.0703
+Split 1 Ep 33/40: Train=0.0297  Eval=0.0699  VRAM=7.9GB
+  -> Saved best: 0.0699
+Split 1 Ep 34/40: Train=0.0258  Eval=0.0695  VRAM=7.9GB
+  -> Saved best: 0.0695
+Split 1 Ep 35/40: Train=0.0225  Eval=0.0694  VRAM=7.9GB
+  -> Saved best: 0.0694
+Split 1 Ep 36/40: Train=0.0198  Eval=0.0693  VRAM=7.9GB
+  -> Saved best: 0.0693
+Split 1 Ep 37/40: Train=0.0177  Eval=0.0693  VRAM=7.9GB
+  -> Saved best: 0.0693
+Split 1 Ep 38/40: Train=0.0163  Eval=0.0693  VRAM=7.9GB
+  -> Saved best: 0.0693
+Split 1 Ep 39/40: Train=0.0154  Eval=0.0694  VRAM=7.9GB
+Split 1 Ep 40/40: Train=0.0151  Eval=0.0694  VRAM=7.9GB
+
+--- Split 2 ---
+Split 2 Ep 01/40: Train=0.2062  Eval=0.1213  VRAM=7.9GB
+  -> Saved best: 0.1213
+Split 2 Ep 02/40: Train=0.1740  Eval=0.1114  VRAM=7.9GB
+  -> Saved best: 0.1114
+Split 2 Ep 03/40: Train=0.1591  Eval=0.1031  VRAM=7.9GB
+  -> Saved best: 0.1031
+Split 2 Ep 04/40: Train=0.1505  Eval=0.1002  VRAM=7.9GB
+  -> Saved best: 0.1002
+Split 2 Ep 05/40: Train=0.1456  Eval=0.1010  VRAM=7.9GB
+Split 2 Ep 06/40: Train=0.1426  Eval=0.0990  VRAM=7.9GB
+  -> Saved best: 0.0990
+Split 2 Ep 07/40: Train=0.1398  Eval=0.0950  VRAM=7.9GB
+  -> Saved best: 0.0950
+Split 2 Ep 08/40: Train=0.1387  Eval=0.0967  VRAM=7.9GB
+Split 2 Ep 09/40: Train=0.1375  Eval=0.0952  VRAM=7.9GB
+Split 2 Ep 10/40: Train=0.1362  Eval=0.0949  VRAM=7.9GB
+  -> Saved best: 0.0949
+Split 2 Ep 11/40: Train=0.1341  Eval=0.0948  VRAM=7.9GB
+  -> Saved best: 0.0948
+Split 2 Ep 12/40: Train=0.1309  Eval=0.0914  VRAM=7.9GB
+  -> Saved best: 0.0914
+Split 2 Ep 13/40: Train=0.1262  Eval=0.0914  VRAM=7.9GB
+  -> Saved best: 0.0914
+Split 2 Ep 14/40: Train=0.1226  Eval=0.0875  VRAM=7.9GB
+  -> Saved best: 0.0875
+Split 2 Ep 15/40: Train=0.1186  Eval=0.0868  VRAM=7.9GB
+  -> Saved best: 0.0868
+Split 2 Ep 16/40: Train=0.1150  Eval=0.0853  VRAM=7.9GB
+  -> Saved best: 0.0853
+Split 2 Ep 17/40: Train=0.1108  Eval=0.0839  VRAM=7.9GB
+  -> Saved best: 0.0839
+Split 2 Ep 18/40: Train=0.1071  Eval=0.0827  VRAM=7.9GB
+  -> Saved best: 0.0827
+Split 2 Ep 19/40: Train=0.1032  Eval=0.0818  VRAM=7.9GB
+  -> Saved best: 0.0818
+Split 2 Ep 20/40: Train=0.0987  Eval=0.0814  VRAM=7.9GB
+  -> Saved best: 0.0814
+Split 2 Ep 21/40: Train=0.0945  Eval=0.0795  VRAM=7.9GB
+  -> Saved best: 0.0795
+Split 2 Ep 22/40: Train=0.0887  Eval=0.0782  VRAM=7.9GB
+  -> Saved best: 0.0782
+Split 2 Ep 23/40: Train=0.0842  Eval=0.0784  VRAM=7.9GB
+Split 2 Ep 24/40: Train=0.0783  Eval=0.0761  VRAM=7.9GB
+  -> Saved best: 0.0761
+Split 2 Ep 25/40: Train=0.0721  Eval=0.0769  VRAM=7.9GB
+Split 2 Ep 26/40: Train=0.0665  Eval=0.0752  VRAM=7.9GB
+  -> Saved best: 0.0752
+Split 2 Ep 27/40: Train=0.0602  Eval=0.0747  VRAM=7.9GB
+  -> Saved best: 0.0747
+Split 2 Ep 28/40: Train=0.0543  Eval=0.0735  VRAM=7.9GB
+  -> Saved best: 0.0735
+Split 2 Ep 29/40: Train=0.0486  Eval=0.0729  VRAM=7.9GB
+  -> Saved best: 0.0729
+Split 2 Ep 30/40: Train=0.0431  Eval=0.0721  VRAM=7.9GB
+  -> Saved best: 0.0721
+Split 2 Ep 31/40: Train=0.0378  Eval=0.0715  VRAM=7.9GB
+  -> Saved best: 0.0715
+Split 2 Ep 32/40: Train=0.0330  Eval=0.0711  VRAM=7.9GB
+  -> Saved best: 0.0711
+Split 2 Ep 33/40: Train=0.0288  Eval=0.0710  VRAM=7.9GB
+  -> Saved best: 0.0710
+Split 2 Ep 34/40: Train=0.0251  Eval=0.0706  VRAM=7.9GB
+  -> Saved best: 0.0706
+Split 2 Ep 35/40: Train=0.0219  Eval=0.0707  VRAM=7.9GB
+Split 2 Ep 36/40: Train=0.0193  Eval=0.0706  VRAM=7.9GB
+  -> Saved best: 0.0706
+Split 2 Ep 37/40: Train=0.0172  Eval=0.0706  VRAM=7.9GB
+  -> Saved best: 0.0706
+Split 2 Ep 38/40: Train=0.0159  Eval=0.0706  VRAM=7.9GB
+Split 2 Ep 39/40: Train=0.0151  Eval=0.0706  VRAM=7.9GB
+Split 2 Ep 40/40: Train=0.0148  Eval=0.0706  VRAM=7.9GB
+
+--- Split 3 ---
+Split 3 Ep 01/40: Train=0.2053  Eval=0.1219  VRAM=7.9GB
+  -> Saved best: 0.1219
+Split 3 Ep 02/40: Train=0.1738  Eval=0.1095  VRAM=7.9GB
+  -> Saved best: 0.1095
+Split 3 Ep 03/40: Train=0.1591  Eval=0.1022  VRAM=7.9GB
+  -> Saved best: 0.1022
+Split 3 Ep 04/40: Train=0.1500  Eval=0.0983  VRAM=7.9GB
+  -> Saved best: 0.0983
+Split 3 Ep 05/40: Train=0.1455  Eval=0.0981  VRAM=7.9GB
+  -> Saved best: 0.0981
+Split 3 Ep 06/40: Train=0.1423  Eval=0.0972  VRAM=7.9GB
+  -> Saved best: 0.0972
+Split 3 Ep 07/40: Train=0.1404  Eval=0.0967  VRAM=7.9GB
+  -> Saved best: 0.0967
+Split 3 Ep 08/40: Train=0.1390  Eval=0.0955  VRAM=7.9GB
+  -> Saved best: 0.0955
+Split 3 Ep 09/40: Train=0.1379  Eval=0.0971  VRAM=7.9GB
+Split 3 Ep 10/40: Train=0.1370  Eval=0.0998  VRAM=7.9GB
+Split 3 Ep 11/40: Train=0.1346  Eval=0.0965  VRAM=7.9GB
+Split 3 Ep 12/40: Train=0.1320  Eval=0.0905  VRAM=7.9GB
+  -> Saved best: 0.0905
+Split 3 Ep 13/40: Train=0.1281  Eval=0.0895  VRAM=7.9GB
+  -> Saved best: 0.0895
+Split 3 Ep 14/40: Train=0.1235  Eval=0.0899  VRAM=7.9GB
+Split 3 Ep 15/40: Train=0.1207  Eval=0.0878  VRAM=7.9GB
+  -> Saved best: 0.0878
+Split 3 Ep 16/40: Train=0.1160  Eval=0.0843  VRAM=7.9GB
+  -> Saved best: 0.0843
+Split 3 Ep 17/40: Train=0.1119  Eval=0.0840  VRAM=7.9GB
+  -> Saved best: 0.0840
+Split 3 Ep 18/40: Train=0.1084  Eval=0.0829  VRAM=7.9GB
+  -> Saved best: 0.0829
+Split 3 Ep 19/40: Train=0.1039  Eval=0.0809  VRAM=7.9GB
+  -> Saved best: 0.0809
+Split 3 Ep 20/40: Train=0.1002  Eval=0.0811  VRAM=7.9GB
+Split 3 Ep 21/40: Train=0.0953  Eval=0.0791  VRAM=7.9GB
+  -> Saved best: 0.0791
+Split 3 Ep 22/40: Train=0.0904  Eval=0.0789  VRAM=7.9GB
+  -> Saved best: 0.0789
+Split 3 Ep 23/40: Train=0.0853  Eval=0.0774  VRAM=7.9GB
+  -> Saved best: 0.0774
+Split 3 Ep 24/40: Train=0.0796  Eval=0.0772  VRAM=7.9GB
+  -> Saved best: 0.0772
+Split 3 Ep 25/40: Train=0.0736  Eval=0.0765  VRAM=7.9GB
+  -> Saved best: 0.0765
+Split 3 Ep 26/40: Train=0.0677  Eval=0.0744  VRAM=7.9GB
+  -> Saved best: 0.0744
+Split 3 Ep 27/40: Train=0.0617  Eval=0.0740  VRAM=7.9GB
+  -> Saved best: 0.0740
+Split 3 Ep 28/40: Train=0.0558  Eval=0.0734  VRAM=7.9GB
+  -> Saved best: 0.0734
+Split 3 Ep 29/40: Train=0.0502  Eval=0.0725  VRAM=7.9GB
+  -> Saved best: 0.0725
+Split 3 Ep 30/40: Train=0.0444  Eval=0.0719  VRAM=7.9GB
+  -> Saved best: 0.0719
+Split 3 Ep 31/40: Train=0.0390  Eval=0.0717  VRAM=7.9GB
+  -> Saved best: 0.0717
+Split 3 Ep 32/40: Train=0.0342  Eval=0.0710  VRAM=7.9GB
+  -> Saved best: 0.0710
+Split 3 Ep 33/40: Train=0.0299  Eval=0.0709  VRAM=7.9GB
+  -> Saved best: 0.0709
+Split 3 Ep 34/40: Train=0.0260  Eval=0.0705  VRAM=7.9GB
+  -> Saved best: 0.0705
+Split 3 Ep 35/40: Train=0.0227  Eval=0.0703  VRAM=7.9GB
+  -> Saved best: 0.0703
+Split 3 Ep 36/40: Train=0.0201  Eval=0.0703  VRAM=7.9GB
+  -> Saved best: 0.0703
+Split 3 Ep 37/40: Train=0.0180  Eval=0.0703  VRAM=7.9GB
+Split 3 Ep 38/40: Train=0.0166  Eval=0.0703  VRAM=7.9GB
+Split 3 Ep 39/40: Train=0.0159  Eval=0.0703  VRAM=7.9GB
+Split 3 Ep 40/40: Train=0.0155  Eval=0.0703  VRAM=7.9GB
+
+--- Split 4 ---
+Split 4 Ep 01/40: Train=0.2031  Eval=0.1204  VRAM=7.9GB
+  -> Saved best: 0.1204
+Split 4 Ep 02/40: Train=0.1728  Eval=0.1109  VRAM=7.9GB
+  -> Saved best: 0.1109
+Split 4 Ep 03/40: Train=0.1578  Eval=0.1031  VRAM=7.9GB
+  -> Saved best: 0.1031
+Split 4 Ep 04/40: Train=0.1497  Eval=0.0986  VRAM=7.9GB
+  -> Saved best: 0.0986
+Split 4 Ep 05/40: Train=0.1445  Eval=0.0960  VRAM=7.9GB
+  -> Saved best: 0.0960
+Split 4 Ep 06/40: Train=0.1414  Eval=0.0960  VRAM=7.9GB
+Split 4 Ep 07/40: Train=0.1401  Eval=0.0931  VRAM=7.9GB
+  -> Saved best: 0.0931
+Split 4 Ep 08/40: Train=0.1376  Eval=0.0955  VRAM=7.9GB
+Split 4 Ep 09/40: Train=0.1375  Eval=0.0958  VRAM=7.9GB
+Split 4 Ep 10/40: Train=0.1355  Eval=0.0942  VRAM=7.9GB
+Split 4 Ep 11/40: Train=0.1348  Eval=0.0934  VRAM=7.9GB
+Split 4 Ep 12/40: Train=0.1311  Eval=0.0896  VRAM=7.9GB
+  -> Saved best: 0.0896
+Split 4 Ep 13/40: Train=0.1259  Eval=0.0862  VRAM=7.9GB
+  -> Saved best: 0.0862
+Split 4 Ep 14/40: Train=0.1221  Eval=0.0889  VRAM=7.9GB
+Split 4 Ep 15/40: Train=0.1192  Eval=0.0848  VRAM=7.9GB
+  -> Saved best: 0.0848
+Split 4 Ep 16/40: Train=0.1150  Eval=0.0864  VRAM=7.9GB
+Split 4 Ep 17/40: Train=0.1108  Eval=0.0828  VRAM=7.9GB
+  -> Saved best: 0.0828
+Split 4 Ep 18/40: Train=0.1062  Eval=0.0822  VRAM=7.9GB
+  -> Saved best: 0.0822
+Split 4 Ep 19/40: Train=0.1030  Eval=0.0805  VRAM=7.9GB
+  -> Saved best: 0.0805
+Split 4 Ep 20/40: Train=0.0983  Eval=0.0797  VRAM=7.9GB
+  -> Saved best: 0.0797
+Split 4 Ep 21/40: Train=0.0932  Eval=0.0773  VRAM=7.9GB
+  -> Saved best: 0.0773
+Split 4 Ep 22/40: Train=0.0883  Eval=0.0770  VRAM=7.9GB
+  -> Saved best: 0.0770
+Split 4 Ep 23/40: Train=0.0832  Eval=0.0762  VRAM=7.9GB
+  -> Saved best: 0.0762
+Split 4 Ep 24/40: Train=0.0772  Eval=0.0752  VRAM=7.9GB
+  -> Saved best: 0.0752
+Split 4 Ep 25/40: Train=0.0720  Eval=0.0743  VRAM=7.9GB
+  -> Saved best: 0.0743
+Split 4 Ep 26/40: Train=0.0656  Eval=0.0737  VRAM=7.9GB
+  -> Saved best: 0.0737
+Split 4 Ep 27/40: Train=0.0595  Eval=0.0728  VRAM=7.9GB
+  -> Saved best: 0.0728
+Split 4 Ep 28/40: Train=0.0536  Eval=0.0719  VRAM=7.9GB
+  -> Saved best: 0.0719
+Split 4 Ep 29/40: Train=0.0477  Eval=0.0714  VRAM=7.9GB
+  -> Saved best: 0.0714
+Split 4 Ep 30/40: Train=0.0422  Eval=0.0706  VRAM=7.9GB
+  -> Saved best: 0.0706
+Split 4 Ep 31/40: Train=0.0370  Eval=0.0705  VRAM=7.9GB
+  -> Saved best: 0.0705
+Split 4 Ep 32/40: Train=0.0325  Eval=0.0700  VRAM=7.9GB
+  -> Saved best: 0.0700
+Split 4 Ep 33/40: Train=0.0282  Eval=0.0699  VRAM=7.9GB
+  -> Saved best: 0.0699
+Split 4 Ep 34/40: Train=0.0245  Eval=0.0694  VRAM=7.9GB
+  -> Saved best: 0.0694
+Split 4 Ep 35/40: Train=0.0213  Eval=0.0694  VRAM=7.9GB
+  -> Saved best: 0.0694
+Split 4 Ep 36/40: Train=0.0188  Eval=0.0694  VRAM=7.9GB
+Split 4 Ep 37/40: Train=0.0169  Eval=0.0694  VRAM=7.9GB
+  -> Saved best: 0.0694
+Split 4 Ep 38/40: Train=0.0155  Eval=0.0694  VRAM=7.9GB
+Split 4 Ep 39/40: Train=0.0148  Eval=0.0694  VRAM=7.9GB
+Split 4 Ep 40/40: Train=0.0144  Eval=0.0694  VRAM=7.9GB
+
+Training complete.

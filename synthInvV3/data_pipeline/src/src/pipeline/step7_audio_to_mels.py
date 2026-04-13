@@ -25,13 +25,12 @@ def run_step7_multiscale_preprocessing(overwrite: bool = False) -> bool:
     out_jsonl = DATASET_DIR / "combined_with_specs.jsonl"
 
     specs_dir = SPECTROGRAMS_DIR / "multiscale"
-    harms_dir = SPECTROGRAMS_DIR / "harmonic_vectors"
 
     if not in_jsonl.exists():
         logger.error(f"Input not found: {in_jsonl}")
         return False
 
-    logger.info("--- Step 7: Multi-scale Mel + Harmonic Extraction ---")
+    logger.info("--- Step 7: Multi-scale Mel Extraction ---")
     logger.info(f"Audio source: {PFE_AUDIO_DIR}")
     logger.info(f"Specs output: {specs_dir}")
 
@@ -39,7 +38,6 @@ def run_step7_multiscale_preprocessing(overwrite: bool = False) -> bool:
         input_jsonl=in_jsonl,
         output_jsonl=out_jsonl,
         spectrograms_dir=specs_dir,
-        harmonic_dir=harms_dir,
         audio_dir=PFE_AUDIO_DIR,
         overwrite=overwrite,
     )

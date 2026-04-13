@@ -1,0 +1,30 @@
+Training convnext-tiny-v2
+========================================
+multiscale=True  weighted_loss=True  specaugment=True
+Device: cuda | Checkpoints: C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\synthInvV3\checkpoints\convnext-tiny-v2
+Total params: 34,308,592  Trainable: 34,308,592
+SpecAugment: True
+Train samples: 133994  Eval samples: 16803
+Ep 01/40: Train=0.1989  Eval=0.1119  VRAM=1.7GB
+  -> Saved best: 0.1119
+Ep 02/40: Train=0.1555  Eval=0.0933  VRAM=17.6GB
+  -> Saved best: 0.0933
+Ep 03/40: Train=0.1368  Eval=0.0839  VRAM=17.6GB
+  -> Saved best: 0.0839
+Ep 04/40: Train=0.1239  Eval=0.0790  VRAM=17.6GB
+  -> Saved best: 0.0790
+Ep 05/40: Train=0.1149  Eval=0.0742  VRAM=17.6GB
+  -> Saved best: 0.0742
+Ep 06/40: Train=0.1084  Eval=0.0706  VRAM=17.6GB
+  -> Saved best: 0.0706
+Ep 07/40: Train=0.1029  Eval=0.0693  VRAM=17.6GB
+  -> Saved best: 0.0693
+Ep 08/40: Train=0.0992  Eval=0.0689  VRAM=17.6GB
+  -> Saved best: 0.0689
+Ep 09/40: Train=0.0961  Eval=0.0674  VRAM=17.6GB
+  -> Saved best: 0.0674
+Ep 10/40: Train=0.0932  Eval=0.0645  VRAM=17.6GB
+  -> Saved best: 0.0645
+Ep 11/40: Train=0.0904  Eval=0.0646  VRAM=17.6GB
+Ep 12/40: Train=0.0876  Eval=0.0636  VRAM=17.6GB
+  -> Saved best: 0.0636
