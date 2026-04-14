@@ -682,9 +682,21 @@ def eval_mss_shared(
 def main(args: argparse.Namespace) -> None:
     EVAL_DIR.mkdir(exist_ok=True)
 
+    # Filter to requested models only (--only flag)
+    models_to_run = MODELS_TO_EVAL
+    if args.only:
+        only_keys = {k.strip() for k in args.only.split(",")}
+        models_to_run = [
+            (mn, v, d) for mn, v, d in MODELS_TO_EVAL
+            if f"{v}/{mn}" in only_keys
+        ]
+        if not models_to_run:
+            print(f"ERROR: --only keys {only_keys} matched no models.")
+            return
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Device : {device}")
-    print(f"Models : {len(MODELS_TO_EVAL)}")
+    print(f"Models : {len(models_to_run)}")
 
     # ── Shared eval set ────────────────────────────────────────────────────────
     if SHARED_SET_PATH.exists() and not args.rebuild_shared:
@@ -708,7 +720,7 @@ def main(args: argparse.Namespace) -> None:
             float(s["eps"].item() if hasattr(s["eps"], "item") else s["eps"]),
         )
 
-    any_v2 = any(v == "v2" for _, v, _ in MODELS_TO_EVAL)
+    any_v2 = any(v == "v2" for _, v, _ in models_to_run)
     v2_mel_cache: Dict[Tuple[str, int], Dict[str, np.ndarray]] = {}
     if any_v2:
         print("\nPreparing V2 mel cache (render + librosa extraction)...")
@@ -717,9 +729,13 @@ def main(args: argparse.Namespace) -> None:
     # GT renders are expensive — cache them across models
     gt_cache: Dict[Tuple[str, int], Optional[np.ndarray]] = {}
 
+    # Load existing results so we can merge (preserves other models when --only is used)
+    results_path = EVAL_DIR / "results.json"
     all_results: Dict[str, Any] = {}
+    if args.only and results_path.exists():
+        all_results = json.loads(results_path.read_text(encoding="utf-8"))
 
-    for model_name, version, display in MODELS_TO_EVAL:
+    for model_name, version, display in models_to_run:
         key = f"{version}/{model_name}"
         print(f"\n{'='*62}")
         print(f"  {display}  [{key}]")
@@ -765,9 +781,11 @@ def main(args: argparse.Namespace) -> None:
         return obj
 
     # ── results.json ──────────────────────────────────────────────────────────
-    results_path = EVAL_DIR / "results.json"
     results_path.write_text(json.dumps(_j(all_results), indent=2), encoding="utf-8")
     print(f"\nResults  : {results_path}")
+
+    # Canonical model order for all output files
+    ordered_keys = [f"{v}/{mn}" for mn, v, _ in MODELS_TO_EVAL]
 
     # ── summary.csv ───────────────────────────────────────────────────────────
     summary_path = EVAL_DIR / "summary.csv"
@@ -780,7 +798,10 @@ def main(args: argparse.Namespace) -> None:
     with open(summary_path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
-        for key, r in all_results.items():
+        for key in ordered_keys:
+            if key not in all_results:
+                continue
+            r = all_results[key]
             mss = r.get("mss", {})
             def _fmt(x, fallback=""):
                 return f"{x:.5f}" if isinstance(x, float) and not math.isnan(x) else fallback
@@ -804,7 +825,7 @@ def main(args: argparse.Namespace) -> None:
     # ── per_param_mae.csv ─────────────────────────────────────────────────────
     param_order  = get_param_order()
     pp_path      = EVAL_DIR / "per_param_mae.csv"
-    result_list  = list(all_results.values())
+    result_list  = [all_results[k] for k in ordered_keys if k in all_results]
     with open(pp_path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["parameter"] + [r["display_name"] for r in result_list])
@@ -822,7 +843,10 @@ def main(args: argparse.Namespace) -> None:
     print(f"{'='*62}")
     print(f"  {'Model':<30} {'MAE':>8}  {'MSS avg':>9}")
     print(f"  {'-'*30}  {'-'*8}  {'-'*9}")
-    for key, r in all_results.items():
+    for key in ordered_keys:
+        if key not in all_results:
+            continue
+        r = all_results[key]
         mae_str = f"{r['mean_mae']:.4f}" if not math.isnan(r.get('mean_mae', float('nan'))) else "  N/A "
         mss_val = r.get("mss", {}).get("mss_avg", float("nan"))
         mss_str = f"{mss_val:.4f}" if not math.isnan(mss_val) else "  N/A "
@@ -844,6 +868,10 @@ def parse_args() -> argparse.Namespace:
                    help="Skip MAE evaluation (only run MSS)")
     p.add_argument("--rebuild_shared", action="store_true",
                    help="Force-rebuild the shared eval set even if it already exists")
+    p.add_argument("--only",           type=str,  default="",
+                   help="Comma-separated list of model keys to evaluate, e.g. "
+                        "v3/ast-small-v2,v3/ast-small-v2-nopitch  "
+                        "(default: all models)")
     return p.parse_args()
 
 

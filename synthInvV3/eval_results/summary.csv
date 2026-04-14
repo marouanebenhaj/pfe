@@ -5,5 +5,5 @@ v2/ast-small-v2,V2 AST-small +pitch,v2,ast-small-v2,0.07553,0.00000,1,1.29154,1.
 v2/ast-small-v2-nopitch,V2 AST-small,v2,ast-small-v2-nopitch,0.07832,0.00000,1,1.27321,1.27528,1.22659,1.23015,1.36083,100
 v3/convnext-tiny-v2,V3 ConvNeXt-tiny +pitch,v3,convnext-tiny-v2,0.05296,0.00000,1,1.22155,1.17333,1.14480,1.21324,1.35482,100
 v3/convnext-tiny-v2-nopitch,V3 ConvNeXt-tiny,v3,convnext-tiny-v2-nopitch,0.05498,0.00000,1,1.26357,1.23096,1.19669,1.25431,1.37232,100
-v3/ast-small-v2,V3 AST-small +pitch,v3,ast-small-v2,0.05248,0.00000,1,1.08684,1.03120,1.00380,1.08341,1.22895,100
-v3/ast-small-v2-nopitch,V3 AST-small,v3,ast-small-v2-nopitch,0.05596,0.00000,1,0.97365,0.72861,0.93245,1.09082,1.14271,3
+v3/ast-small-v2,V3 AST-small +pitch,v3,ast-small-v2,0.05248,0.00000,1,1.09566,1.04299,1.01850,1.09129,1.22987,100
+v3/ast-small-v2-nopitch,V3 AST-small,v3,ast-small-v2-nopitch,0.05596,0.00000,1,1.11903,1.07911,1.04749,1.10117,1.24834,100
