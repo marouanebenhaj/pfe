@@ -1,7 +1,7 @@
 """
 synthInvV2 model architectures.
 
-New components vs pfe/newModels:
+New components vs synthInvV1/models:
   - Multi-scale input: 3 mel scales stacked as 3-channel tensor (3, 128, 224)
   - FiLMConditioner: pitch modulates mel embedding via learned affine (γ, β)
   - GroupedPredictionHead: separate MLPs for oscillator / envelope / filter / misc groups
@@ -49,7 +49,7 @@ def get_param_order() -> List[str]:
     return list(PARAM_ORDER)
 
 
-# ── Shared building blocks (unchanged from pfe) ─────────────────────────────
+# ── Shared building blocks (unchanged from synthInvV1) ──────────────────────
 
 class ConvBNReLU(nn.Module):
     def __init__(self, in_ch: int, out_ch: int, k: int = 3, s: int = 1, p: int = 1):

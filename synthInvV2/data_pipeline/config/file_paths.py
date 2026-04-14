@@ -11,12 +11,12 @@ SPECTROGRAMS_DIR  = DATA_DIR / "spectrograms"
 PARAMETERS_DIR    = DATA_DIR / "parameters"
 PARAM_SCALERS_PATH = PARAMETERS_DIR / "param_scalers.json"
 
-# Reuse existing rendered audio and dataset from pfe — no need to re-render
+# Reuse existing rendered audio and dataset from synthInvV1 — no need to re-render
 _REPO_ROOT       = BASE_DIR.parents[1]   # SynthInv/
-_PFE_DATA        = _REPO_ROOT / "pfe" / "data_pipeline" / "data"
+_PFE_DATA        = _REPO_ROOT / "synthInvV1" / "data_pipeline" / "data"
 PFE_AUDIO_DIR    = _PFE_DATA / "audio"
 PFE_DATASET_DIR  = _PFE_DATA / "dataset"
-# Preferred source for step6: pfe's already silence-filtered JSONL
+# Preferred source for step6: synthInvV1's already silence-filtered JSONL
 PFE_NO_SILENCE_JSONL = PFE_DATASET_DIR / "combined_no_silence.jsonl"
 # Fallback: raw combined dataset (before silence filtering)
 PFE_COMBINED_JSONL   = PFE_DATASET_DIR / "combined_dataset.jsonl"

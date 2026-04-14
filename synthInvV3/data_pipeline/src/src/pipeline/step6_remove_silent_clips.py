@@ -1,7 +1,7 @@
 """
-Step 6: Silence filtering — same logic as pfe/data_pipeline/src/pipeline/step6.
+Step 6: Silence filtering — same logic as synthInvV1/data_pipeline/src/pipeline/step6.
 
-Reads pfe's combined_dataset.jsonl (V2 + step5b multi-MIDI renders),
+Reads synthInvV1's combined_dataset.jsonl (V2 + step5b multi-MIDI renders),
 filters silent clips using per-timbre RMS/activity thresholds,
 writes combined_no_silence.jsonl to V3's dataset directory.
 """

@@ -51,6 +51,9 @@ env/
 **/data/parameters/*_presets.jsonl
 **/data/parameters/timbre_ranges/
 
+# ── Windows batch scripts (machine-specific run scripts) ──────────────────────
+*.bat
+
 # ── IDE / OS ──────────────────────────────────────────────────────────────────
 .vscode/
 .idea/

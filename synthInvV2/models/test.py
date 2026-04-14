@@ -47,7 +47,7 @@ _EPS_TIME = 1e-4
 # Loaded once at import time from pfe/data_pipeline/data/parameters/discrete_values/.
 _DISCRETE_VALUES_DIR = (
     Path(__file__).resolve().parents[2]   # SynthInv/
-    / "pfe" / "data_pipeline" / "data" / "parameters" / "discrete_values"
+    / "synthInvV1" / "data_pipeline" / "data" / "parameters" / "discrete_values"
 )
 
 def _parse_discrete_value(s: str) -> float:
@@ -136,7 +136,7 @@ def mss_loss(
       - Spectral convergence (Frobenius norm of diff / norm of reference)
       - Log-magnitude L1 (perceptual loudness distance)
 
-    Formula from pfeNewMels/newModels/resynthesis_eval.py.
+    Formula based on multi-scale spectral loss (STFT-based perceptual distance).
     """
     import librosa
     min_len = min(len(audio_a), len(audio_b))
@@ -240,8 +240,8 @@ def evaluate_mss_subset(
             # Load the original audio — re-anchor path if dataset was built on a different machine
             orig_audio_path = Path(row.get("audio_file_path", ""))
             if not orig_audio_path.exists():
-                # Fall back: look up just the filename in the local pfe audio directory
-                local_audio_dir = PROJECT_ROOT.parent / "pfe" / "data_pipeline" / "data" / "audio"
+                # Fall back: look up just the filename in the local synthInvV1 audio directory
+                local_audio_dir = PROJECT_ROOT.parent / "synthInvV1" / "data_pipeline" / "data" / "audio"
                 orig_audio_path = local_audio_dir / orig_audio_path.name
             if not orig_audio_path.exists():
                 continue

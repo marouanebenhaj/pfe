@@ -1,7 +1,7 @@
 """
 synthInvV2 training script.
 
-Key differences vs pfe/models/train.py:
+Key differences vs synthInvV1/models/train.py:
   - MultiScaleMelDataset: loads 3 normalized mel scales (fine/mid/coarse)
   - ConvNeXt/AST: stacks to (3, 128, 224); baseline V2 CNN: tuple of (1,128,T)
   - Weighted SmoothL1 loss: OSC group gets 2x weight (hardest params)

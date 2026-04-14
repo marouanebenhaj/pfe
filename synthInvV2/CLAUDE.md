@@ -13,16 +13,16 @@ This file provides guidance to Claude Code when working with the `synthInvV2/` d
 - Weighted SmoothL1 loss: oscillator params get 2× weight
 - Two-tier evaluation: MAE + Multi-Scale Spectral (MSS) loss via Vital re-render
 
-The venv is shared with `pfe/` — use `pfe/venv/Scripts/python.exe` directly (see `train_all.bat`).
+The venv is shared with `synthInvV1/` — use `synthInvV1/venv/Scripts/python.exe` directly (see `train_all.bat`).
 
 ## Environment Setup
 
 ```bash
-# Uses pfe's venv — no separate venv needed
-C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\pfe\venv\Scripts\python.exe
+# Uses synthInvV1's venv — no separate venv needed
+C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\synthInvV1\venv\Scripts\python.exe
 
-# Or activate pfe's venv and run from here
-cd pfe
+# Or activate the venv and run from here
+cd synthInvV1
 venv\Scripts\activate
 ```
 

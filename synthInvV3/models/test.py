@@ -75,7 +75,7 @@ def _num_splits(version: str) -> int:
 
 _EPS_TIME = 1e-4
 
-_DISCRETE_VALUES_DIR = REPO_ROOT / "pfe" / "data_pipeline" / "data" / "parameters" / "discrete_values"
+_DISCRETE_VALUES_DIR = REPO_ROOT / "synthInvV1" / "data_pipeline" / "data" / "parameters" / "discrete_values"
 
 
 def _parse_discrete_value(s: str) -> float:

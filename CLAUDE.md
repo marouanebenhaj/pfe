@@ -6,10 +6,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 SynthInv is a synthesizer parameter inference system. Given an audio sample produced by the Vital VST3 synthesizer, neural networks predict the 16 synthesizer parameters that generated the sound. This is audio inverse engineering applied to music synthesis.
 
+Three generations of the system are included:
+- **synthInvV1/** — V1: single-scale mel, basic pitch MLP, 5-fold CV (~42k samples)
+- **synthInvV2/** — V2: multi-scale mel (3 scales), FiLM pitch conditioning, grouped prediction head
+- **synthInvV3/** — V3: same architecture as V2, 3× data (3 MIDI notes/preset), SpecAugment regularization
+
 ## Environment Setup
 
+The shared venv lives in `synthInvV1/venv/` and is used by all three versions.
+
 ```bash
-cd pfe
+cd synthInvV1
 python -m venv venv
 venv\Scripts\activate          # Windows
 pip install -r requirements.txt
@@ -19,10 +26,10 @@ Requirements include PyTorch 2.5.1 with CUDA 12.1 (`--extra-index-url https://do
 
 ## Common Commands
 
-### Data Pipeline
+### V1 Data Pipeline
 
 ```bash
-cd pfe/data_pipeline
+cd synthInvV1/data_pipeline
 
 # Run preprocessing steps 6-10 (silence removal → mel specs → normalization → splits)
 python scripts/run_pipeline.py
@@ -33,10 +40,10 @@ python scripts/run_single_step.py <step_number>
 
 Steps 1–4 manage parameters/presets. Step 5 renders audio via the Vital VST3 plugin. Steps 6–10 preprocess audio into normalized mel spectrogram splits.
 
-### Model Training
+### V1 Model Training
 
 ```bash
-cd pfe
+cd synthInvV1
 
 # Train with 5-fold cross-validation
 python models/train.py --model_name ast-small --epochs 20 --batch_size 32
@@ -47,7 +54,7 @@ python models/train.py --model_name baseline-small --no_pitch
 
 Available model names: `baseline-tiny`, `baseline-small`, `baseline-medium`, `ast-base`, `ast-small`, `convnext-tiny`, `convnext-base`.
 
-### Model Evaluation
+### V1 Model Evaluation
 
 ```bash
 python models/test.py --model_name ast-small
@@ -55,7 +62,7 @@ python models/test.py --model_name ast-small
 
 Reports per-split and mean±std MAE across the 16 parameters. Results saved to `checkpoints/{model_name}/test_results.txt`.
 
-### Inference
+### V1 Inference
 
 ```bash
 python models/inference.py <audio.wav>
@@ -71,7 +78,7 @@ Vital presets (JSONL) → rendered WAV (44.1kHz, 4s) → mel spectrograms (128 b
 
 Spectrograms are stored as `.npz` files; dataset splits reference them with metadata (path + 16 normalized parameters + MIDI pitch).
 
-### Model Architectures (`pfe/models/models.py`)
+### Model Architectures (`synthInvV1/models/models.py`)
 
 All models share a common structure: a mel-spectrogram encoder + `PitchMLP` (embeds normalized MIDI note via 2-layer MLP) + fusion head (3-layer MLP → sigmoid → 16 outputs).
 
@@ -83,19 +90,19 @@ Loss: `SmoothL1Loss` (β=0.02). Optimizer: AdamW + OneCycleLR. Mixed precision (
 
 ### Key Config Files
 
-- `pfe/data_pipeline/config/parameters_config.py` — the 16 study parameters with min/max ranges and log10 scaling flags
-- `pfe/data_pipeline/config/vital_config.py` — VST3 plugin path, MIDI range (C0–C6), sample rate, render duration
-- `pfe/data_pipeline/config/file_paths.py` — dataset directory layout
+- `synthInvV1/data_pipeline/config/parameters_config.py` — the 16 study parameters with min/max ranges and log10 scaling flags
+- `synthInvV1/data_pipeline/config/vital_config.py` — VST3 plugin path, MIDI range (C0–C6), sample rate, render duration
+- `synthInvV1/data_pipeline/config/file_paths.py` — dataset directory layout
 
 ### Checkpoint Layout
 
 ```
-pfe/checkpoints/{model_name}/
+synthInvV1/checkpoints/{model_name}/
     fold_{n}/           # best model weights per split
     training_log.txt
     test_results.txt
 ```
 
-### Two Venv Directories
+### Vital Preset File
 
-The repo contains both `pfe/` and `pfeNewMels/` directories with separate venvs. `pfeNewMels/` appears to be an experimental variant with updated mel preprocessing. Active development is in `pfe/`.
+`synthInvV1/vital_moog_style.vstpreset` is the base Vital preset used for all audio rendering across V1, V2, and V3. Both `synthInvV2/data_pipeline/config/vital_config.py` and `synthInvV3/data_pipeline/config/vital_config.py` resolve it dynamically from the repo root.

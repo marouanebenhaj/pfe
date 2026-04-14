@@ -190,16 +190,26 @@ def collate_pretrained_single(batch, target_T: int = 224):
     return torch.stack(padded), torch.stack(pitches), torch.stack(ys), None
 
 
-def collate_baseline_multiscale(batch):
+def collate_baseline_multiscale(
+    batch,
+    fine_T:   int = 448,   # fine  hop=128 → ~1378 frames; crop to 448
+    mid_T:    int = 224,   # mid   hop=512 → ~343 frames;  crop to 224
+    coarse_T: int = 86,    # coarse hop=2048 → ~83 frames; pad to 86
+):
+    """
+    Fixed-length collate for the baseline CNN.
+    Crops/pads each scale to a predetermined width so the CNN never
+    processes a (B, 32, 128, 1378) intermediate — that alone is ~5.8 GB fp32.
+    """
     mels, pitches, ys = zip(*batch)
     fines, mids, coarses = zip(*mels)
 
-    def pad_batch(tensors):
-        max_T = max(t.shape[-1] for t in tensors)
-        return torch.stack([_pad_or_crop(t, max_T) for t in tensors])
-
     return (
-        (pad_batch(fines), pad_batch(mids), pad_batch(coarses)),
+        (
+            torch.stack([_pad_or_crop(t, fine_T)   for t in fines]),
+            torch.stack([_pad_or_crop(t, mid_T)    for t in mids]),
+            torch.stack([_pad_or_crop(t, coarse_T) for t in coarses]),
+        ),
         torch.stack(pitches),
         torch.stack(ys),
         None,

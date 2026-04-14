@@ -37,11 +37,11 @@ Two bottlenecks were identified from the training logs:
 ## Environment Setup
 
 ```bash
-# Same venv as pfe and V2 — no separate venv needed
-C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\pfe\venv\Scripts\python.exe
+# Same venv as synthInvV1 and V2 — no separate venv needed
+C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\synthInvV1\venv\Scripts\python.exe
 
 # Activate if running interactively
-cd pfe
+cd synthInvV1
 venv\Scripts\activate
 ```
 
@@ -56,8 +56,8 @@ venv\Scripts\activate
 [x] 4.  Write synthInvV3/data_pipeline/config/file_paths.py
 [x] 5.  Write synthInvV3/models/train.py  (+ SpecAugment)
 [x] 6.  Write synthInvV3/train_all_v3.bat
-[x] 7.  Write pfe/data_pipeline/src/pipeline/step5b_multi_midi_render.py
-[x] 8.  Run step5b  — DONE: 167,572 entries in pfe combined_dataset.jsonl
+[x] 7.  Write synthInvV1/data_pipeline/src/pipeline/step5b_multi_midi_render.py
+[x] 8.  Run step5b  — DONE: 167,572 entries in synthInvV1 combined_dataset.jsonl
 [x] 9.  Run V3 data pipeline steps 6-10 — DONE
           - Step 6: ~167,572 rows kept (silence filter passes all — no truly silent clips)
           - Step 7: multi-scale mels extracted in ~23 min (GPU torchaudio, harmonic vectors REMOVED)
@@ -113,7 +113,7 @@ python scripts/run_single_step.py 7 --overwrite
 ```
 
 **Step descriptions:**
-- Step 6: Silence filtering — filters pfe's combined_dataset.jsonl. Uses `audio_dir` to resolve
+- Step 6: Silence filtering — filters synthInvV1's combined_dataset.jsonl. Uses `audio_dir` to resolve
           paths by filename only (fixes old-machine path prefix in first 44k rows).
 - Step 7: Multi-scale mel extraction — generates fine/mid/coarse .npy files.
           Harmonic vectors NOT generated (not used in training, removed for speed).
@@ -241,8 +241,8 @@ any (preset, note) combination already rendered in V2.
 ## Data Paths
 
 ```
-pfe audio (44.1kHz WAV, DO NOT DELETE — shared by V2 and V3 pipeline):
-    pfe/data_pipeline/data/audio/
+synthInvV1 audio (44.1kHz WAV, DO NOT DELETE — shared by V2 and V3 pipeline):
+    synthInvV1/data_pipeline/data/audio/
 
 V3 spectrograms (fine/mid/coarse .npy):
     synthInvV3/data_pipeline/data/spectrograms/multiscale/
@@ -260,7 +260,7 @@ V3 checkpoints:
 ```
 
 **Note:** V3 raw WAV files have been deleted to free disk space. Only mel .npy files remain.
-The pfe/audio/ WAVs (V2-era, original renders) are still present.
+The synthInvV1/audio/ WAVs (V2-era, original renders) are still present.
 
 ---
 

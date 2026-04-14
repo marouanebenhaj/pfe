@@ -1,0 +1,7 @@
+Training baseline-v2
+========================================
+multiscale=True  weighted_loss=True  specaugment=True
+Device: cuda | Checkpoints: C:\Users\internal.research\Desktop\MarouaneBenHajHassineCapstone\SynthInv\synthInvV3\checkpoints\baseline-v2
+Total params: 9,981,232  Trainable: 9,981,232
+SpecAugment: True
+Train samples: 133994  Eval samples: 16803
