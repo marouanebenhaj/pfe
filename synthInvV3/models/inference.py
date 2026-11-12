@@ -95,11 +95,16 @@ def normalize_mel(spec: np.ndarray, mean: np.ndarray, std: np.ndarray) -> np.nda
 
 
 def load_mel_stats(split_idx: int = 0) -> Dict[str, tuple]:
-    """Load per-scale Z-score stats from the split directory."""
-    split_dir = SPLITS_DIR / f"split_{split_idx}"
+    """Load per-scale Z-score stats from the split directory.
+    V3 stores stats directly in SPLITS_DIR (not in a split_N subdirectory).
+    """
+    # V3: stats are stored directly in SPLITS_DIR
+    # V2 fallback: stats are stored in SPLITS_DIR/split_{split_idx}/
     stats: Dict[str, tuple] = {}
     for scale in ("fine", "mid", "coarse"):
-        p = split_dir / f"mel_stats_{scale}.npz"
+        p = SPLITS_DIR / f"mel_stats_{scale}.npz"
+        if not p.exists():
+            p = SPLITS_DIR / f"split_{split_idx}" / f"mel_stats_{scale}.npz"
         if not p.exists():
             raise FileNotFoundError(f"Mel stats not found: {p}. Run data pipeline first.")
         d = np.load(p)
