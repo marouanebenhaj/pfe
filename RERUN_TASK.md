@@ -13,9 +13,15 @@ named below. The numbers you produce go into a paper (EUSIPCO 2027), so these ru
 
 ---
 
-## Step 0: unpack the bundle (do this first)
+## Step 0: unpack the bundle (may arrive later)
 
-I will give you `synthinv_rerun_bundle.zip`. Its paths are **relative to the repo root**, so extract it at the
+**If the bundle is not in the repo root yet, do not wait for it.** Start with §2 (environment) and §3 (code changes;
+run the strict V3-checkpoint load test later, once the bundle is in). If I hand you
+`combined_no_silence.jsonl` and the `split_{0..4}` folders separately, put them under `rerun_inputs/` at the paths
+in the table below and go on with §4 (rendering). §5 and §7 need the bundle's checkpoints, so pause there until it
+arrives and tell me.
+
+When it arrives: I will give you `synthinv_rerun_bundle.zip`. Its paths are **relative to the repo root**, so extract it at the
 root of `Documents/pfe` (merge into existing folders, overwrite nothing that exists without telling me):
 
 | Bundle path | What it is |
